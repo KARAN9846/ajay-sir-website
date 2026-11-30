@@ -1,0 +1,90 @@
+---
+const groups = [
+  { title: 'For Parents', icon: 'family', themes: [
+    ['fingerprint', 'Understand your child’s interests and strengths'],
+    ['compass', 'Explore career possibilities together'],
+    ['shield', 'Support decisions without unnecessary pressure'],
+  ], link: 'Explore career pathways', href: '#career-paths' },
+  { title: 'For Schools & Educational Institutions', icon: 'school', themes: [
+    ['teaching', 'Start career guidance conversations'],
+    ['signpost', 'Build awareness of educational pathways'],
+    ['conversation', 'Bring students and parents into the conversation'],
+  ], link: 'Plan a guidance programme', href: '#school-programme-checklist' },
+];
+---
+<section class="support" aria-labelledby="support-title">
+  <svg width="0" height="0" aria-hidden="true" class="definitions">
+    <defs>
+      <symbol id="support-family" viewBox="0 0 32 32"><circle cx="9" cy="10" r="3.3"/><circle cx="23" cy="10" r="3.3"/><circle cx="16" cy="16" r="2.8"/><path d="M2.5 24v-3a6.5 6.5 0 0 1 9-6m18 9v-3a6.5 6.5 0 0 0-9-6M10 26v-1a6 6 0 0 1 12 0v1"/></symbol>
+      <symbol id="support-school" viewBox="0 0 32 32"><path d="M2 27h28M5 26V14h5m12 0h5v12M10 26V12l6-5 6 5v14M16 7V2l6 1.5L16 5m-2 22v-7h4v7M7.5 18v2m17-2v2"/><circle cx="16" cy="14" r="1.4"/></symbol>
+      <symbol id="support-cap" viewBox="0 0 32 32"><path d="m2 12 14-7 14 7-14 7zM7 15v6q9 8 18 0v-6m4-2v8"/><circle cx="29" cy="23" r="1"/></symbol>
+      <symbol id="support-fingerprint" viewBox="0 0 32 32"><path d="M5 17a11 11 0 0 1 22 0m-18 4 1-6a6.3 6.3 0 0 1 12 2q0 6-3 11M5 24l1-4m6 6q3-5 3-10a1.7 1.7 0 0 1 3.4.2q0 7-3 12m8-2q2-4 2-7"/></symbol>
+      <symbol id="support-compass" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="m21.5 10.5-3 8-8 3 3-8zM14 14l4 4"/></symbol>
+      <symbol id="support-shield" viewBox="0 0 32 32"><path d="m16 3 10 4v8c0 6-5 11-10 14C11 26 6 21 6 15V7zM11 15l3.5 4L22 11"/></symbol>
+      <symbol id="support-teaching" viewBox="0 0 32 32"><path d="M12 5h16v14H16m3-9h5m-5 4h3M4 27v-7a4 4 0 0 1 6-4l3 2 5-5m-9 8v6"/><circle cx="7" cy="10" r="3"/></symbol>
+      <symbol id="support-signpost" viewBox="0 0 32 32"><path d="M15 3v3m0 6v3m0 6v8M6 6h17l4 3-4 3H6zm19 9H9l-4 3 4 3h16z"/></symbol>
+      <symbol id="support-conversation" viewBox="0 0 32 32"><path d="M5 5h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-8l-6 5v-5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm20 7h2a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3v4l-6-4h-5a3 3 0 0 1-3-3M7 11h10"/></symbol>
+    </defs>
+  </svg>
+  <div class="inner">
+    <header>
+      <h2 id="support-title">A student’s circle of support</h2>
+      <svg class="signature" viewBox="0 0 302 98" aria-hidden="true">
+        <g class="curves" fill="none" stroke="#b39260" stroke-width="1.6">
+          <path pathLength="1" d="M151 39C105 39 95 85 47 63"/><path pathLength="1" d="M151 39C197 39 207 85 255 63"/>
+        </g>
+        <g class="student"><circle cx="151" cy="39" r="34" fill="#0b2850"/><circle cx="151" cy="39" r="29" fill="none" stroke="#be9862"/><use href="#support-cap" x="132" y="20" width="38" height="38" class="ink" color="#ffdb9d"/></g>
+        {[{icon:'family',x:42},{icon:'school',x:260}].map(({icon,x}) => <g class="partner"><circle cx={x} cy="62" r="24" fill="#f4eadb" stroke="#d9c6a7"/><use href={`#support-${icon}`} x={x-15} y="47" width="30" height="30" class="ink"/></g>)}
+      </svg>
+    </header>
+    <div class="groups">
+      {groups.map(group => <div class="audience">
+        <h3><svg class="badge ink" aria-hidden="true"><use href={`#support-${group.icon}`}/></svg>{group.title}</h3>
+        <ul>{group.themes.map(([icon,label],i) => <li><svg class="theme ink" aria-hidden="true" style={`--delay:${520+i*90}ms`}><use href={`#support-${icon}`}/></svg>{label}</li>)}</ul>
+        <a href={group.href}>{group.link} <span aria-hidden="true">→</span></a>
+      </div>)}
+    </div>
+  </div>
+</section>
+<style>
+  .support { background:#fbf7f0; color:#0b2850; padding-block:clamp(2.4rem,5vw,4.2rem); }
+  .definitions { position:absolute; }
+  .inner { width:min(calc(100% - 2 * var(--container-gutter)),var(--container-width)); margin:auto; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; border-bottom:1px solid #d9c6a7; padding-bottom:.8rem; }
+  h2 { color:inherit; font-size:clamp(2rem,4vw,3.6rem); letter-spacing:-.045em; line-height:1.06; text-wrap:balance; }
+  .signature { width:clamp(15rem,24vw,19rem); height:auto; flex:none; color:#0b2850; }
+  .ink { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .groups { display:grid; grid-template-columns:1fr 1fr; margin-top:1.5rem; }
+  .audience + .audience { padding-left:clamp(1rem,4vw,4rem); border-left:1px solid #d9c6a7; }
+  h3 { display:flex; align-items:center; gap:.65rem; color:inherit; font-size:clamp(1.2rem,2vw,1.65rem); line-height:1.18; letter-spacing:-.025em; }
+  .badge { flex:none; width:2.7rem; height:2.7rem; padding:.45rem; border-radius:50%; background:#f2e5d3; }
+  ul { display:grid; gap:.6rem; padding:0; margin:1rem 0 .5rem; list-style:none; }
+  li { display:flex; align-items:center; gap:.8rem; line-height:1.4; }
+  .theme { flex:none; width:1.65rem; height:1.65rem; color:#ac4a0b; }
+  a { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; color:#944006; font-weight:600; text-underline-offset:.25em; }
+  @media(max-width:45rem) {
+    header { flex-direction:column; gap:.6rem; text-align:center; }
+    .signature { width:min(17rem,100%); }
+    .groups { grid-template-columns:1fr; gap:1rem; }
+    .audience + .audience { padding:1rem 0 0; border:0; border-top:1px solid #d9c6a7; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .playing :is(.student,.partner,.theme) { animation:appear .32s ease-out backwards; transform-box:fill-box; transform-origin:center; }
+    .playing .partner { animation-delay:.4s; }
+    .playing .theme { animation-delay:var(--delay); }
+    .playing .curves path { stroke-dasharray:1; animation:draw .43s .12s ease-out backwards; }
+    @keyframes appear { from { opacity:0; transform:translateY(3px) scale(.94); } }
+    @keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  }
+</style>
+<script>
+  const section = document.querySelector('.support');
+  if (section && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      section.classList.add('playing');
+      observer.disconnect();
+    }, { threshold: .12 });
+    observer.observe(section);
+  }
+</script>

@@ -1,0 +1,195 @@
+﻿---
+import { getImage } from 'astro:assets';
+import logo from '../../assets/brand/ajay-sir-logo-web.webp';
+import { activeNavigationItems } from '../../config/navigation';
+
+const compactLogo = await getImage({ src: logo, width: 320, format: 'webp', quality: 90 });
+const links = [
+  { label: 'Home', href: '#top' },
+  { label: 'About', href: activeNavigationItems.find(item => item.label === 'About')?.href ?? '#about' },
+  { label: 'Career Paths', href: '#career-paths' },
+  { label: 'Services', href: activeNavigationItems.find(item => item.label === 'Programs')?.href ?? '#programs' },
+  { label: 'Success Stories', href: '#success-stories' },
+];
+const guidanceHref = '#contact';
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/#top">
+      <img src={compactLogo.src} srcset={`${compactLogo.src} 320w, ${logo.src} 640w`} sizes="(min-width: 52rem) 6.45rem, 5.15rem" width={logo.width} height={logo.height} alt="Career ki Baat — Ajay Sir ke Saath. Home" />
+    </a>
+
+    <a class="guidance mobile-guidance" href={guidanceHref}>Get Guidance <span aria-hidden="true">↗</span></a>
+
+    <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path class="menu-lines" d="M4 8h16M4 16h16"/>
+        <path class="menu-cross" d="m6 6 12 12M18 6 6 18"/>
+      </svg>
+    </button>
+
+    <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+      <ul>
+        {links.map(({ label, href }) => <li><a class="nav-link" href={href}>{label}</a></li>)}
+      </ul>
+      <a class="guidance desktop-guidance" href={guidanceHref}>Get Guidance <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  {
+    const header = document.currentScript.previousElementSibling;
+    const toggle = header?.querySelector('.menu-toggle');
+    const nav = header?.querySelector('.primary-nav');
+
+    if (toggle && nav) {
+      const compact = matchMedia('(width < 52rem)');
+      const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+      const setOpen = (open) => {
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        nav.toggleAttribute('data-open', open);
+      };
+
+      toggle.addEventListener('click', () => setOpen(!isOpen()));
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !compact.matches || !isOpen()) return;
+        setOpen(false);
+        toggle.focus();
+      });
+      header.addEventListener('click', (event) => {
+        if (!compact.matches || !isOpen() || event.defaultPrevented || event.button !== 0
+          || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href]');
+        if (!link) return;
+        setOpen(false);
+        if (event.detail !== 0 || !link.hash) return;
+        const target = document.getElementById(link.hash.slice(1));
+        if (!target) return;
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        // Preserve the browser's fragment history and scrolling.
+        requestAnimationFrame(() => target.focus({ preventScroll: true }));
+      });
+      compact.addEventListener('change', () => {
+        const hadNavFocus = nav.contains(document.activeElement);
+        const hadToggleFocus = document.activeElement === toggle;
+        setOpen(false);
+        if (compact.matches && hadNavFocus) toggle.focus();
+        if (!compact.matches && hadToggleFocus) nav.querySelector('a')?.focus();
+      });
+      header.setAttribute('data-menu-ready', '');
+    }
+  }
+</script>
+
+<style>
+  .site-header {
+    --navy: #0b2850;
+    --saffron: #a34b0c;
+    --line: #e6ddce;
+    --color-focus: var(--saffron);
+    color: var(--navy);
+    background: var(--color-white);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 .65rem;
+    inline-size: min(calc(100% - 2 * var(--container-gutter)), var(--container-width));
+    min-block-size: 4.5rem;
+    margin-inline: auto;
+  }
+
+  .brand { display: block; flex: none; margin-inline-end: auto; }
+  .brand img { inline-size: 5.15rem; block-size: auto; }
+
+  .guidance {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-block-size: 2.75rem;
+    padding-inline: .85rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-ivory-100);
+    background: var(--navy);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 160ms ease;
+  }
+  .guidance:hover { color: var(--color-ivory-100); background: #173761; }
+  .guidance span { color: #efca8e; transition: transform 160ms ease; }
+  .guidance:hover span { transform: translate(.12rem, -.12rem); }
+
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--navy);
+    background: var(--color-white);
+    cursor: pointer;
+  }
+  .menu-toggle:hover, .menu-toggle[aria-expanded="true"] { background: var(--color-ivory-100); }
+  .menu-toggle svg { inline-size: 1.3rem; }
+  .menu-cross, [aria-expanded="true"] .menu-lines { display: none; }
+  [aria-expanded="true"] .menu-cross { display: inline; }
+
+  .primary-nav { inline-size: 100%; padding-block: .35rem .65rem; border-block-start: 1px solid var(--line); }
+  ul { display: grid; padding: 0; margin: 0; list-style: none; }
+  li + li { border-block-start: 1px solid var(--line); }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+  .nav-link:hover { color: var(--saffron); text-decoration: underline; text-underline-offset: .35em; }
+  .desktop-guidance { display: none; }
+
+  @media (width < 52rem) {
+    [data-menu-ready] .menu-toggle { display: grid; }
+    [data-menu-ready] .primary-nav:not([data-open]) { display: none; }
+    [data-menu-ready] .primary-nav[data-open] { animation: menu-reveal 170ms ease-out; }
+    @keyframes menu-reveal {
+      from { clip-path: inset(0 0 12%); }
+      to { clip-path: inset(0); }
+    }
+  }
+
+  @media (width <= 20rem) {
+    .header-inner { column-gap: .4rem; }
+    .mobile-guidance { padding-inline: .6rem; }
+  }
+
+  @media (min-width: 52rem) {
+    .header-inner { min-block-size: 5.5rem; flex-wrap: nowrap; }
+    .brand img { inline-size: 6.45rem; }
+    .mobile-guidance { display: none; }
+    .desktop-guidance { display: inline-flex; padding-inline: 1rem; }
+    .primary-nav { display: flex; inline-size: auto; align-items: center; gap: clamp(1.4rem, 3vw, 2.75rem); padding: 0; border: 0; }
+    ul { display: flex; gap: clamp(1rem, 2.25vw, 2rem); }
+    li + li { border: 0; }
+    .nav-link { white-space: nowrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header * { transition: none; }
+    [data-menu-ready] .primary-nav[data-open] { animation: none; }
+  }
+</style>

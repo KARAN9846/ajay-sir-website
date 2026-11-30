@@ -1,16 +1,34 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import About from '../components/sections/About.astro';
+import GuidanceProgrammes from '../components/sections/GuidanceProgrammes.astro';
+import WhyGuidance from '../components/sections/WhyGuidance.astro';
+import CareerPaths from '../components/sections/CareerPaths.astro';
+import Programs from '../components/sections/Programs.astro';
+import StudentStories from '../components/sections/StudentStories.astro';
+import StudentSupport from '../components/sections/StudentSupport.astro';
+import FAQ from '../components/sections/FAQ.astro';
+import Contact from '../components/sections/Contact.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <main id="main-content" tabindex="-1">
+    <Hero careerPathsHref="#career-paths" programsHref="#programs" />
+    <About />
+    <GuidanceProgrammes />
+    <WhyGuidance />
+    <CareerPaths />
+    <Programs />
+    <StudentStories />
+    <StudentSupport />
+    <FAQ />
+    <Contact />
+  </main>
+</BaseLayout>
+
+<style>
+  main:focus-visible {
+    outline-offset: -3px;
+  }
+</style>

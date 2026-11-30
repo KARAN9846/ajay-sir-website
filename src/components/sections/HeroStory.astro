@@ -1,0 +1,271 @@
+---
+const branches = [
+  { label: 'Science', x: 131, y: 65, end: [131, 81], path: 'M320 167.5 C270 156 269 108 221 91 C195 82 159 91 131 81', start: 190, draw: 875, back: 135, travel: true },
+  { label: 'Commerce', x: 99, y: 243, end: [99, 220], path: 'M320 167.5 C268 157 234 170 197 200 S133 217 99 220', start: 410, draw: 895, back: 100 },
+  { label: 'JEE', x: 256, y: 37, end: [256, 49], path: 'M221 91 C203 68 230 51 256 49', start: 810, draw: 590, back: 0, retract: 295, secondary: true, wide: true },
+  { label: 'Arts', x: 211, y: 294, end: [211, 272], path: 'M197 200 C187 227 167 254 211 272', start: 1040, draw: 620, back: 0, retract: 275, secondary: true },
+  { path: 'M320 167.5 C367 174 380 112 424 124', start: 555, draw: 615, back: 238, travel: true },
+  { label: 'Which college?', x: 519, y: 78, end: [519, 94], path: 'M424 124 C465 136 467 86 519 94', start: 1150, draw: 680, back: 35, retract: 305 },
+  { label: 'Which career?', x: 493, y: 249, end: [493, 226], path: 'M424 124 C445 133 437 181 456 206 C466 219 480 224 493 226', start: 1230, draw: 780, back: 0, retract: 350, travel: true },
+];
+---
+
+<figure class="story" data-hero-story data-stage="complete">
+  <div class="frame">
+    <picture>
+      <source media="(width < 46rem)" srcset="/media/hero/krishna-final-mobile.webp" />
+      <img class="final-frame" src="/media/hero/krishna-final.webp"
+        width="1280" height="670" fetchpriority="high"
+        alt="Shri Krishna and a student look out over sunlit paths through the hills." />
+    </picture>
+    <video data-src="/media/hero/krishna-desktop.mp4" data-compact-src="/media/hero/krishna-mobile.mp4"
+      muted playsinline preload="none"
+      aria-hidden="true" tabindex="-1"></video>
+    <svg class="crossroads" viewBox="0 0 640 335" aria-hidden="true">
+      <g class="contours">
+        <path d="M-16 160 C28 166 42 131 72 124 S124 131 157 113 M-16 173 C32 181 53 144 82 138 S128 144 164 120 M-16 186 C36 196 66 157 93 152 S136 156 174 125" />
+        <path d="M445 336 C486 292 566 314 601 261 S625 216 658 209 M468 336 C513 302 578 325 613 268 S638 229 658 225" />
+      </g>
+      <g class="branches">
+        {branches.map(({ label, x, y, end, path, start, draw, back, retract, travel, secondary, wide }) => (
+          <g class:list={['branch', { secondary, 'wide-only': wide }]}
+            style={`--cue: ${start}ms; --draw: ${draw}ms; --back: ${back}ms${retract ? `; --retract: ${retract}ms` : ''}`}>
+            <path class="trail" d={path} pathLength="1" />
+            {travel && <circle class="wayfarer" r="3.8" style={`offset-path: path('${path}')`} />}
+            {label && end && (
+              <g class="choice">
+                <circle class="marker" cx={end[0]} cy={end[1]} r={secondary ? 2.5 : 3.5} />
+                <text x={x} y={y} text-anchor="middle">{label}</text>
+              </g>
+            )}
+          </g>
+        ))}
+      </g>
+      <g class="echoes">
+        <text x="364" y="72">?</text>
+        <text x="372" y="259">?</text>
+      </g>
+      <g class="question">
+        <path class="orbit" d="M277 158a44 44 0 0 1 74-22m13 39a44 44 0 0 1-65 30" />
+        <circle cx="320" cy="167.5" r="34" class="medallion" />
+        <text x="320" y="181" text-anchor="middle">?</text>
+      </g>
+      <circle class="gold-point" cx="320" cy="167.5" r="6" />
+    </svg>
+  </div>
+  <button class="stop-motion" type="button" data-stop-motion>Stop animation</button>
+  <figcaption>
+    <span lang="gu">મૂંઝવણથી સ્પષ્ટતા તરફ.</span>
+    <span>From confusion to clarity.</span>
+  </figcaption>
+</figure>
+
+<script is:inline>
+  {
+    const story = document.currentScript.previousElementSibling;
+    const stop = story.querySelector('[data-stop-motion]');
+    const navigation = performance.getEntriesByType('navigation')[0];
+    const connection = navigator.connection;
+    const documentTransfer = navigation?.responseStart
+      ? (navigation.responseEnd || performance.now()) - navigation.responseStart
+      : 0;
+    const constrained = connection?.saveData
+      || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
+      || (connection?.downlink > 0 && connection.downlink < 2 && documentTransfer > 1000);
+
+    if (navigation?.type !== 'back_forward' && (!location.hash || location.hash === '#top')
+      && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      && !matchMedia('(prefers-reduced-data: reduce)').matches && !constrained) {
+      const finish = () => {
+        if (story.dataset.stage === 'complete') return;
+        if (stop === document.activeElement) {
+          stop.setAttribute('data-retain-focus', '');
+          stop.addEventListener('blur', () => stop.removeAttribute('data-retain-focus'), { once: true });
+        }
+        stop.tabIndex = -1;
+        stop.setAttribute('aria-disabled', 'true');
+        stop.setAttribute('aria-label', 'Done. Animation ended');
+        stop.textContent = 'Done';
+        story.dataset.stage = 'complete';
+      };
+      story.addEventListener('hero-motion-end', finish, { once: true });
+      stop.addEventListener('click', () => {
+        if (story.dataset.stage === 'complete') return;
+        if (!story.hasAttribute('data-initialized')) finish();
+        story.dispatchEvent(new Event('hero-motion-stop', { bubbles: true }));
+      });
+      story.dataset.stage = 'intro';
+      story.dataset.started = String(performance.now());
+      setTimeout(() => {
+        if (!story.hasAttribute('data-initialized')) finish();
+      }, 4000);
+    }
+  }
+</script>
+
+<style>
+  .story {
+    --story-gold: #b77b35;
+    --story-ease: cubic-bezier(.33, 1, .32, 1);
+    --intro-pace: 1.15;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .8rem;
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .frame {
+    position: relative;
+    aspect-ratio: 1280 / 670;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--hero-ivory);
+  }
+
+  .frame > * {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .frame img, video { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  video, .crossroads { visibility: hidden; }
+  video { z-index: 1; }
+  .story:not([data-stage="complete"]) img,
+  [data-concluded] img { visibility: hidden; }
+  :is([data-stage="intro"], [data-stage="converging"], [data-stage="revealing"]) .crossroads {
+    visibility: visible;
+  }
+  :is([data-stage="revealing"], [data-stage="playing"], [data-concluded]) video { visibility: visible; }
+
+  .crossroads {
+    border: 1px solid var(--hero-sand);
+    border-radius: inherit;
+    background: #f8f0e4;
+  }
+
+  .contours { fill: none; stroke: #dfc9aa; stroke-width: 1; opacity: .65; }
+  .orbit { stroke: #c39b67; stroke-linecap: round; fill: none; }
+  .trail { fill: none; stroke: var(--story-gold); stroke-width: 1.55; stroke-dasharray: 1; }
+  .secondary .trail { stroke: #ae8959; stroke-width: 1.15; }
+  .marker, .wayfarer { fill: var(--hero-deep-saffron); }
+  .wayfarer { opacity: 0; }
+  .medallion { fill: var(--hero-ivory); stroke: var(--story-gold); }
+  .question text { fill: var(--hero-navy); font: 48px Georgia, serif; }
+  .choice text { fill: var(--hero-navy); font: 23px Georgia, serif; }
+  .secondary text { fill: #77522d; font-size: 19px; }
+  .echoes text { fill: #906736; font: italic 20px Georgia, serif; }
+  .question, .choice, .gold-point { transform-box: fill-box; transform-origin: center; }
+  .question { transform-box: view-box; transform-origin: 50% 50%; }
+  .gold-point { fill: var(--story-gold); opacity: 0; }
+
+  [data-stage="intro"] .contours { animation: dissolve calc(1200ms * var(--intro-pace)) ease reverse both; }
+  [data-stage="intro"] .question { animation: arrive calc(450ms * var(--intro-pace)) var(--story-ease) both; }
+  [data-stage="intro"] :is(.trail, .wayfarer) {
+    animation: var(--intro-animation) calc(var(--draw) * var(--intro-pace)) ease-in-out
+      calc(var(--cue) * var(--intro-pace)) both;
+  }
+  .trail { --intro-animation: draw; }
+  .wayfarer { --intro-animation: follow-path; }
+  [data-stage="intro"] .choice {
+    animation: arrive calc(370ms * var(--intro-pace)) var(--story-ease)
+      calc((var(--cue) + var(--draw) - 90ms) * var(--intro-pace)) both;
+  }
+  [data-stage="intro"] .echoes text:first-child {
+    animation: wonder calc(1460ms * var(--intro-pace)) ease calc(670ms * var(--intro-pace)) both;
+  }
+  [data-stage="intro"] .echoes text:last-child {
+    animation: wonder calc(1410ms * var(--intro-pace)) ease calc(1000ms * var(--intro-pace)) both;
+  }
+  [data-stage="converging"] .trail {
+    animation: retract var(--retract, calc(var(--converge-time) - var(--back))) cubic-bezier(.42, 0, .45, 1) var(--back) both;
+  }
+  [data-stage="converging"] .choice { animation: depart 290ms var(--story-ease) var(--back) both; }
+  [data-stage="converging"] .contours { animation: dissolve 550ms ease both; }
+  [data-stage="converging"] .question { animation: resolve var(--converge-time) cubic-bezier(.5, 0, .35, 1) both; }
+  [data-stage="converging"] .gold-point { animation: focus-point 400ms var(--story-ease) 280ms both; }
+  [data-stage="converging"] .echoes,
+  [data-stage="revealing"] :is(.branches, .contours, .echoes, .question) { visibility: hidden; }
+  [data-stage="revealing"] .gold-point { opacity: 1; }
+  [data-stage="revealing"] video {
+    animation: open-frame var(--reveal-time) cubic-bezier(.48, .08, .26, 1) both;
+  }
+
+  figcaption {
+    grid-area: 2 / 1;
+    align-self: start;
+    display: grid;
+    gap: .1rem;
+    padding-inline-start: .85rem;
+    border-inline-start: 2px solid var(--story-gold);
+    color: var(--hero-muted);
+    font-size: var(--font-size-sm);
+    line-height: 1.35;
+  }
+  figcaption [lang="gu"] {
+    font-family: "Anek Gujarati", "Hero Gujarati Fallback", var(--font-family-sans);
+    color: var(--hero-navy);
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+    font-weight: 600;
+  }
+  .story:not([data-stage="complete"]) figcaption { visibility: hidden; }
+
+  .stop-motion {
+    grid-area: 2 / 1;
+    justify-self: end;
+    align-self: start;
+    min-block-size: 44px;
+    padding: .25rem .5rem;
+    border: 1px solid var(--hero-outline);
+    border-radius: var(--radius-sm);
+    color: var(--hero-navy);
+    background: var(--hero-ivory);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+  }
+  .stop-motion:focus-visible { outline-color: var(--hero-deep-saffron); }
+  [data-stage="complete"] .stop-motion:not([data-retain-focus]) { visibility: hidden; }
+  .stop-motion[aria-disabled="true"] { cursor: default; }
+  .story:has(.stop-motion[data-retain-focus]) figcaption { padding-inline-end: 3.5rem; }
+
+  @container hero-art (width < 26rem) {
+    .wide-only { display: none; }
+    .choice text { font-size: 28px; }
+    .secondary text { font-size: 26px; }
+    .trail { stroke-width: 2; }
+  }
+
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes follow-path {
+    from { offset-distance: 0%; opacity: 0; }
+    20%, 86% { opacity: 1; }
+    to { offset-distance: 100%; opacity: 0; }
+  }
+  @keyframes retract { 95% { opacity: 1; } to { stroke-dashoffset: 1; opacity: 0; } }
+  @keyframes arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes depart { to { opacity: 0; transform: translateY(4px); } }
+  @keyframes dissolve { to { opacity: 0; } }
+  @keyframes wonder { 0%, 100% { opacity: 0; } 38%, 68% { opacity: .7; } }
+  @keyframes resolve {
+    35% { opacity: 1; }
+    to { opacity: 0; transform: scale(.16); }
+  }
+  @keyframes focus-point {
+    from { opacity: 0; transform: scale(.55); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes open-frame {
+    from { clip-path: inset(49% 49% round 50%); opacity: 0; }
+    25% { opacity: 1; }
+    to { clip-path: inset(0 round var(--radius-md)); opacity: 1; }
+  }
+</style>
+
+<script>
+  import { startHeroStory } from './hero-story';
+
+  const story = document.querySelector<HTMLElement>('[data-hero-story]');
+  if (story) startHeroStory(story);
+</script>

@@ -1,0 +1,254 @@
+---
+import { getImage } from 'astro:assets';
+import { programmePhotos } from '../../config/guidance-programmes';
+import { contactMethods } from '../../config/site';
+
+const message = 'Hello Ajay Sir, I would like to enquire about organising a career guidance programme or seminar. Please share more information about the available programmes and how we can arrange a session.';
+const enquiry = contactMethods.whatsapp
+  ? `https://wa.me/${contactMethods.whatsapp.slice(1)}?text=${encodeURIComponent(message)}`
+  : '#contact';
+
+const photos = await Promise.all(programmePhotos.map(async photo => {
+  const widths = photo.featured === 'stage' ? [480, 768, 1152] : photo.featured ? [320, 480, 640] : [320, 480];
+  const sizes = photo.featured === 'stage'
+    ? '(min-width: 80rem) 570px, (min-width: 56rem) 50vw, 90vw'
+    : photo.featured ? '(min-width: 80rem) 275px, (min-width: 56rem) 24vw, 46vw'
+    : '(min-width: 80rem) 280px, (min-width: 64rem) 24vw, (min-width: 44rem) 30vw, 46vw';
+  const [preview, enlarged] = await Promise.all([
+    getImage({ src: photo.image, width: widths.at(-1), widths, sizes, format: 'webp', quality: 82 }),
+    getImage({ src: photo.image, width: photo.featured === 'mentor' ? 1056 : 1584, format: 'webp', quality: 86 }),
+  ]);
+  return { ...photo, preview, enlarged };
+}));
+const featured = photos.filter(photo => photo.featured);
+const collection = photos.filter(photo => !photo.featured);
+const groups = [...new Set(collection.map(photo => photo.group))];
+---
+
+<section class="exhibition" id="guidance-programmes" aria-labelledby="exhibition-title">
+  <div class="exhibition-inner">
+    <header class="exhibition-header">
+      <div class="exhibition-intro">
+        <p class="eyebrow">Career guidance in action</p>
+        <h2 id="exhibition-title" lang="gu">યોગ્ય માર્ગદર્શન, ઉજ્જવળ ભવિષ્ય.</h2>
+        <p class="translation">Right guidance. A brighter future.</p>
+        <p class="description">Bringing students, parents and educators together to explore career possibilities and make informed decisions about the future.</p>
+      </div>
+      <a class="enquire" href={enquiry}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2.5 2.5L16 13"/></svg>
+        Organise a Guidance Programme <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <div class="featured">
+      {featured.map(photo => (
+        <figure class={photo.featured}>
+          <a class="photo" href={photo.enlarged.src} id={photo.id} data-photo={photo.order} data-caption={photo.caption} aria-label={`Enlarge photograph: ${photo.alt}`}>
+            <img src={photo.preview.src} srcset={photo.preview.srcSet.attribute} {...photo.preview.attributes} alt={photo.alt} />
+            <span class="enlarge" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+      ))}
+    </div>
+    <div class="collection">
+      <p class="collection-caption">Glimpses from real career guidance programmes.</p>
+      <details>
+        <summary><span class="more">Explore all 19 photographs</span><span class="less">Show featured photographs</span><span class="disclosure" aria-hidden="true"></span></summary>
+        {groups.map(group => (
+          <div class="photo-group">
+            <h3>{group}</h3>
+            <div class="photo-grid">
+              {collection.filter(photo => photo.group === group).map(photo => (
+                <figure>
+                  <a class="photo" href={photo.enlarged.src} id={photo.id} data-photo={photo.order} data-caption={photo.caption} aria-label={`Enlarge photograph: ${photo.alt}`}>
+                    <img src={photo.preview.src} srcset={photo.preview.srcSet.attribute} {...photo.preview.attributes} alt={photo.alt} />
+                    <span class="enlarge" aria-hidden="true">↗</span>
+                  </a>
+                </figure>
+              ))}
+            </div>
+          </div>
+        ))}
+      </details>
+    </div>
+  </div>
+
+  <dialog class="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-top">
+      <h3 id="viewer-title">Programme photographs</h3>
+      <form method="dialog"><button aria-label="Close photograph viewer" autofocus>Close <span aria-hidden="true">×</span></button></form>
+    </div>
+    <img class="viewer-image" alt="" decoding="async" />
+    <div class="viewer-bottom">
+      <button type="button" data-previous aria-label="Previous photograph">←</button>
+      <p class="viewer-caption" aria-live="polite" aria-atomic="true"></p>
+      <button type="button" data-next aria-label="Next photograph">→</button>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  .exhibition {
+    --ink:#0b2850;
+    --accent:#a34b0c;
+    --rule:#daccb6;
+    --color-focus:var(--accent);
+    background:#fbf7f0;
+    color:var(--ink);
+    border-block-end:1px solid var(--rule);
+    padding-block:clamp(2rem,3vw,2.5rem);
+  }
+  .exhibition-inner {
+    inline-size:min(calc(100% - 2 * var(--container-gutter)),var(--container-width));
+    margin-inline:auto;
+  }
+  .exhibition-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:1rem 2rem; margin-block-end:1.25rem; }
+  .eyebrow { color:var(--accent); font-size:var(--font-size-xs); font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  h2 { color:inherit; font:650 clamp(2.05rem,3.8vw,3.45rem)/1.08 "Anek Gujarati","Nirmala UI",var(--font-family-sans); margin-block:.3rem; text-wrap:balance; }
+  .translation { font-size:clamp(1.05rem,1.5vw,1.28rem); font-weight:var(--font-weight-semibold); }
+  .description { max-inline-size:62ch; margin-block-start:.32rem; color:#435269; font-size:var(--font-size-sm); line-height:1.5; }
+  .enquire { display:inline-flex; align-items:center; gap:.55rem; min-block-size:44px; padding:.6rem .85rem; background:var(--ink); color:var(--color-ivory-100); border-radius:var(--radius-sm); text-decoration:none; font-size:var(--font-size-sm); font-weight:var(--font-weight-semibold); }
+  .enquire:hover { background:#173c66; color:var(--color-white); }
+  .enquire svg { inline-size:1.15rem; flex:none; fill:none; stroke:#edc88c; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  .enquire span { color:#edc88c; }
+  .featured { display:grid; gap:.55rem; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); grid-template-areas:"stage stage" "mentor participation" "mentor recognition"; }
+  figure { margin:0; min-inline-size:0; min-block-size:0; }
+  .stage { grid-area:stage; }
+  .mentor { grid-area:mentor; }
+  .participation { grid-area:participation; }
+  .recognition { grid-area:recognition; }
+  .photo { position:relative; display:block; overflow:hidden; border-radius:var(--radius-sm); background:#eee4d5; }
+  .photo img { display:block; inline-size:100%; block-size:auto; object-fit:contain; }
+  .featured figure, .featured .photo { inline-size:100%; block-size:100%; }
+  .featured .photo img { block-size:100%; }
+  .stage .photo, .participation .photo, .recognition .photo { aspect-ratio:3 / 2; }
+  .mentor .photo { aspect-ratio:2 / 3; }
+  .enlarge { position:absolute; inset:auto .45rem .45rem auto; display:grid; place-items:center; block-size:1.85rem; inline-size:1.85rem; border-radius:50%; background:#0b2850; color:white; font-size:.9rem; }
+  .collection { position:relative; border-block-start:1px solid var(--rule); margin-block-start:.8rem; }
+  .collection-caption { margin-block-start:.75rem; color:#435269; font-size:var(--font-size-sm); }
+  summary { display:flex; align-items:center; justify-content:space-between; gap:.7rem; min-block-size:44px; width:fit-content; list-style:none; cursor:pointer; color:var(--ink); font-size:var(--font-size-sm); font-weight:var(--font-weight-semibold); }
+  summary::-webkit-details-marker { display:none; }
+  summary:hover { color:var(--accent); }
+  .disclosure::after { content:"+"; color:var(--accent); font-size:1.2rem; }
+  details[open] .disclosure::after { content:"−"; }
+  .less, details[open] .more { display:none; }
+  details[open] .less { display:inline; }
+  .photo-group { padding-block-start:1rem; margin-block-end:.65rem; border-block-start:1px solid var(--rule); }
+  .photo-group h3 { color:var(--ink); font-size:var(--font-size-sm); margin-block-end:.5rem; }
+  .photo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+  :global(html.programme-viewer-open) { overflow:hidden; overscroll-behavior:none; overflow-anchor:none; }
+  @media (pointer:coarse) {
+    /* Keep the document stationary on touch browsers that pan the root. */
+    :global(html.programme-viewer-open body) {
+      position:fixed;
+      inset-inline:0;
+      top:var(--programme-viewer-top);
+    }
+  }
+  .viewer { border:1px solid #daccb6; border-radius:var(--radius-md); padding:clamp(.55rem,2vw,1rem); width:min(95vw,67rem); max-height:95dvh; overflow:auto; overscroll-behavior:contain; background:#fbf7f0; color:var(--ink); --color-focus:var(--accent); }
+  .viewer::backdrop { background:rgb(9 24 45 / 88%); }
+  .viewer-top, .viewer-bottom { display:flex; justify-content:space-between; align-items:center; gap:.45rem; }
+  .viewer-top { margin-block-end:.4rem; }
+  .viewer-bottom { margin-block-start:.4rem; }
+  .viewer h3 { color:inherit; font-size:.95rem; }
+  .viewer-image { inline-size:100%; block-size:auto; aspect-ratio:var(--viewer-ratio, 3 / 2); max-block-size:min(68dvh,43rem); object-fit:contain; background:#eee4d5; }
+  .viewer button { cursor:pointer; min-inline-size:44px; min-block-size:44px; padding-inline:.55rem; border:1px solid var(--rule); border-radius:var(--radius-sm); background:#fff; color:var(--ink); }
+  .viewer-caption { text-align:center; font-size:var(--font-size-sm); }
+  @media (min-width:44rem) {
+    .photo-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .featured { grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr); grid-template-areas:"stage stage stage" "mentor participation recognition"; }
+    .featured .mentor .photo { aspect-ratio:3 / 2; }
+    .collection-caption { position:absolute; inset:0 auto auto 0; }
+    summary { margin-inline-start:auto; }
+  }
+  @media (min-width:56rem) {
+    .featured { aspect-ratio:3.02; grid-template-columns:minmax(0,.66fr) minmax(0,1.5fr) minmax(0,.73fr); grid-template-rows:repeat(2,minmax(0,1fr)); grid-template-areas:"mentor stage participation" "mentor stage recognition"; }
+    .featured .photo, .featured .mentor .photo { aspect-ratio:auto; }
+  }
+  @media (min-width:64rem) { .photo-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .photo img { transition:transform 220ms ease; }
+    .photo:hover img { transform:scale(1.02); }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .entered .exhibition-intro { animation:exhibition-appear 280ms ease-out backwards; }
+    .entered .stage { animation:exhibition-appear 420ms 140ms ease-out backwards; }
+    .entered .mentor, .entered .participation, .entered .recognition { animation:exhibition-appear 420ms 290ms ease-out backwards; }
+    .entered .recognition { animation-delay:360ms; }
+    @keyframes exhibition-appear { from { opacity:.4; transform:translateY(5px); } }
+  }
+</style>
+<script>
+  const section = document.querySelector('#guidance-programmes');
+  const dialog = section?.querySelector('dialog');
+  if (section && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      section.classList.add('entered');
+      observer.disconnect();
+    }, { threshold:.12 });
+    observer.observe(section);
+  }
+  if (section && dialog && typeof dialog.showModal === 'function') {
+    const links = [...section.querySelectorAll<HTMLAnchorElement>('a[data-photo]')];
+    const image = dialog.querySelector<HTMLImageElement>('.viewer-image')!;
+    const caption = dialog.querySelector('.viewer-caption')!;
+    let current = 0;
+    let opener: HTMLAnchorElement | undefined;
+    let scrollPosition: { x: number; y: number } | undefined;
+    const root = document.documentElement;
+    const unlock = () => {
+      if (!scrollPosition) return;
+      const { x, y } = scrollPosition;
+      scrollPosition = undefined;
+      root.classList.remove('programme-viewer-open');
+      root.style.removeProperty('--programme-viewer-top');
+      window.scrollTo({ left:x, top:y, behavior:'instant' });
+    };
+    const show = (index: number) => {
+      current = (index + links.length) % links.length;
+      const link = links[current];
+      const preview = link.querySelector('img');
+      if (preview) image.style.setProperty('--viewer-ratio', `${preview.getAttribute('width')} / ${preview.getAttribute('height')}`);
+      image.src = link.href;
+      image.alt = preview?.alt ?? '';
+      caption.textContent = `${current + 1} of ${links.length} · ${link.dataset.caption}`;
+    };
+    links.forEach((link, index) => link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (scrollPosition) {
+        event.preventDefault();
+        return;
+      }
+      show(index);
+      scrollPosition = { x:window.scrollX, y:window.scrollY };
+      root.style.setProperty('--programme-viewer-top', `${-scrollPosition.y}px`);
+      root.classList.add('programme-viewer-open');
+      try {
+        dialog.showModal();
+        opener = link;
+        event.preventDefault();
+      } catch {
+        unlock();
+      }
+    }));
+    dialog.querySelector('[data-previous]')?.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
+    dialog.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    dialog.addEventListener('close', () => {
+      unlock();
+      opener?.focus({ preventScroll:true });
+      opener = undefined;
+    });
+    window.addEventListener('pagehide', () => {
+      if (!scrollPosition) return;
+      opener = undefined;
+      dialog.close();
+      unlock();
+    });
+  }
+</script>

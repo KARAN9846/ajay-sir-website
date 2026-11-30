@@ -1,0 +1,268 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { studentChapters } from '../../config/student-stories';
+
+const photos = import.meta.glob<ImageMetadata>('../../assets/success-stories/*.webp', {
+  eager: true,
+  import: 'default',
+});
+const compactWidth = 560;
+const chapters = await Promise.all(studentChapters.map(chapter => Promise.all(chapter.map(async story => {
+  const photo = photos[`../../assets/success-stories/${story.photo}`];
+  const compact = await getImage({ src: photo, width: compactWidth, format: 'webp', quality: 86 });
+  // Include the portrait's approved CSS zoom when selecting a source.
+  const scale = Math.max(1, story.portrait.scale ?? 1);
+  const sizes = `(min-width: 80rem) ${Math.ceil(366 * scale)}px, (min-width: 46rem) ${31 * scale}vw, calc((100vw - 2.5rem) * ${.36 * scale})`;
+  return { ...story, photo, compact, sizes };
+}))));
+const ranges = ['01–03', '04–06', '07–09'];
+---
+
+<section class="stories" id="success-stories" aria-labelledby="stories-title" data-story-track>
+  <div class="stories-stage" data-story-stage>
+    <div class="stories-inner">
+      <header class="stories-intro">
+        <p class="eyebrow">Mentored by Ajay Sir</p>
+        <h2 id="stories-title">Different dreams. Remarkable journeys.</h2>
+        <p class="gujarati" lang="gu">સાચી દિશાથી સફળતા સુધી.</p>
+        <p class="stories-context">Nine student journeys across education and work.</p>
+      </header>
+
+      <div class="stories-tools" data-story-tools hidden>
+        <div class="chapter-controls" data-chapter-controls>
+          <span class="chapter-range" data-story-range aria-hidden="true">01–03 / 09</span>
+          <div class="chapter-progress" aria-label="Story chapters" role="group">
+            {ranges.map((range, i) => (
+              <button type="button" data-story-jump={i} aria-label={`Jump to students ${range} of 09`}>
+                <span></span>
+              </button>
+            ))}
+          </div>
+          <span class="scroll-cue" data-scroll-cue>Scroll to explore</span>
+        </div>
+        <button class="view-all" type="button" data-story-toggle>View all 9 stories</button>
+      </div>
+
+      <div class="stories-chapters">
+        {chapters.map((chapter, index) => (
+          <div class="stories-chapter" role="group" aria-label={`Students ${ranges[index]} of 09`} data-story-chapter>
+            {chapter.map((story) => (
+              <article class="story-profile" data-story-profile>
+                <div class="story-content">
+                  <div
+                    class="story-portrait"
+                    data-matted={story.portrait.fit === 'contain' ? '' : undefined}
+                    style={`--portrait-position: ${story.portrait.position}; --portrait-scale: ${story.portrait.scale ?? 1}`}
+                  >
+                    <img
+                      src={story.photo.src}
+                      srcset={`${story.compact.src} ${compactWidth}w, ${story.photo.src} ${story.photo.width}w`}
+                      sizes={story.sizes}
+                      alt={`Portrait of ${story.name}`}
+                      width={story.photo.width}
+                      height={story.photo.height}
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  </div>
+                  <div class="story-copy">
+                    <p class="field">{story.field}</p>
+                    <h3>{story.name}</h3>
+                    <div class="story-credentials">
+                      <p class="qualification">{story.qualification}</p>
+                      <ul class="story-details" role="list">
+                        {story.details.map((detail) => <li>{detail}</li>)}
+                      </ul>
+                    </div>
+                    <blockquote>“{story.quote}”</blockquote>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stories {
+    --stories-navy: #0b2850;
+    --stories-accent: #a94b08;
+    --stories-muted: #445365;
+    --stories-gold: #be8c5d;
+    --stories-rule: #d9c6b0;
+    --story-scroll: clamp(52rem, 170svh, 115rem);
+    background: var(--color-white);
+    color: var(--stories-navy);
+  }
+
+  .stories-stage { padding-block: clamp(2.75rem, 5vw, 4.25rem); background: inherit; }
+  .stories-inner {
+    inline-size: min(100% - 2 * var(--container-gutter), var(--container-width));
+    margin-inline: auto;
+  }
+
+  .stories-intro { display: grid; justify-items: center; text-align: center; }
+  .eyebrow, .field {
+    color: var(--stories-accent);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: .085em;
+    text-transform: uppercase;
+  }
+  .eyebrow { display: flex; align-items: center; gap: .65rem; }
+  .eyebrow::before, .eyebrow::after {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1px;
+    background: var(--stories-gold);
+  }
+  h2 {
+    margin-block-start: .4rem;
+    color: var(--stories-navy);
+    font-size: clamp(2rem, 4.25vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -.048em;
+    text-wrap: balance;
+  }
+  .stories-context { color: var(--stories-muted); font-size: var(--font-size-sm); line-height: 1.5; }
+  .gujarati {
+    margin-block-start: .4rem;
+    color: var(--stories-accent);
+    font-family: "Anek Gujarati", "Hero Gujarati Fallback", "Nirmala UI", var(--font-family-sans);
+    font-size: clamp(1.25rem, 2.3vw, 1.7rem);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .stories-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .15rem 1rem;
+    margin-block-start: .55rem;
+    border-block-start: 1px solid var(--stories-rule);
+  }
+  .stories [hidden] { display: none; }
+  .chapter-controls { display: flex; gap: .7rem; align-items: center; }
+  .chapter-range, .scroll-cue { font-size: var(--font-size-xs); }
+  .chapter-range { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-semibold); white-space: nowrap; }
+  .scroll-cue { color: var(--stories-muted); }
+  .chapter-progress { display: flex; gap: 3px; }
+  .chapter-progress button, .view-all {
+    min-block-size: 2.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+  }
+  .chapter-progress button { min-inline-size: 2.75rem; padding: 0 .25rem; }
+  .chapter-progress button span { display: block; block-size: 5px; border: 1px solid #98683f; }
+  .chapter-progress button[aria-current="step"] span {
+    border-color: var(--stories-accent);
+    background: var(--stories-accent);
+  }
+  @media (forced-colors: active) {
+    .chapter-progress button span { forced-color-adjust: none; border-color: ButtonText; }
+    .chapter-progress button[aria-current="step"] span { border-color: ButtonText; background: ButtonText; }
+  }
+  .view-all { padding: 0 .2rem; color: var(--stories-navy); font-size: var(--font-size-sm); text-decoration: underline; text-underline-offset: .22em; }
+  .stories button:focus-visible { outline-color: var(--stories-accent); }
+
+  .stories-chapters { display: grid; gap: 1.75rem; margin-block-start: 1.35rem; }
+  .stories-chapter {
+    display: grid;
+    min-inline-size: 0;
+    gap: 1.1rem clamp(.9rem, 2vw, 1.75rem);
+  }
+  .story-profile { min-inline-size: 0; }
+  .story-content { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: .8rem; }
+  .story-portrait {
+    align-self: start;
+    aspect-ratio: 6 / 7;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+    background: var(--color-ivory-100);
+  }
+  .story-content img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--portrait-position);
+    scale: var(--portrait-scale);
+    transform-origin: center top;
+  }
+  .story-portrait[data-matted] { background: var(--color-ivory-200); }
+  .story-portrait[data-matted] img { object-fit: contain; transform-origin: center 32%; }
+  .story-copy { display: flex; min-inline-size: 0; flex-direction: column; }
+  .field { line-height: 1.2; font-size: .6875rem; }
+  .story-copy h3 {
+    margin-block: .23rem .35rem;
+    color: var(--stories-navy);
+    font-size: clamp(1.25rem, 2.25vw, 1.85rem);
+    letter-spacing: -.037em;
+    line-height: 1.08;
+  }
+  .story-credentials { flex: 1; }
+  .qualification { font-weight: var(--font-weight-bold); line-height: 1.3; }
+  .story-details { display: grid; gap: .08rem; margin: .18rem 0 0; padding: 0; list-style: none; }
+  .story-details li { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: 1.35; }
+  blockquote {
+    margin: .58rem 0 0;
+    padding-block-start: .4rem;
+    border-block-start: 1px solid var(--stories-rule);
+    color: var(--stories-muted);
+    font-size: var(--font-size-sm);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 45.999rem) {
+    .story-profile { padding-block-start: .85rem; border-block-start: 1px solid var(--stories-rule); }
+  }
+  @media (min-width: 46rem) {
+    .stories-chapter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .story-content { block-size: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: .65rem; }
+    .story-portrait { aspect-ratio: 1; }
+    blockquote { min-block-size: calc(3lh + .4rem + 1px); }
+  }
+  @media (min-width: 60rem) {
+    blockquote { min-block-size: calc(2lh + .4rem + 1px); }
+  }
+
+  [data-sticky-stories]::after { content: ""; display: block; block-size: var(--story-scroll); }
+  [data-sticky-stories] .stories-stage {
+    /* Reserve space for the heading, controls and longest caption on short laptops. */
+    --portrait-height: clamp(13rem, min(39svh, 100svh - 28rem, 43vw), 26rem);
+    position: sticky;
+    inset-block-start: 0;
+    display: grid;
+    align-content: center;
+    min-block-size: 100svh;
+    padding-block: clamp(1rem, 2.6svh, 2rem);
+  }
+  [data-sticky-stories] .stories-chapters { margin-block-start: .28rem; }
+  [data-sticky-stories] .stories-chapter { grid-area: 1 / 1; visibility: hidden; }
+  [data-sticky-stories] .stories-chapter[data-visible] { visibility: visible; }
+  [data-sticky-stories] .story-portrait {
+    block-size: var(--portrait-height);
+    aspect-ratio: auto;
+  }
+  [data-sticky-stories] .story-content {
+    translate: 0 var(--story-offset, 0px);
+  }
+  @media (min-width: 60rem) and (max-height: 46rem) {
+    [data-sticky-stories] .story-portrait[data-matted] img { scale: max(.94, var(--portrait-scale)); }
+  }
+</style>
+
+<script>
+  import { initStudentStories } from './student-stories';
+  const track = document.querySelector<HTMLElement>('[data-story-track]');
+  if (track) initStudentStories(track);
+</script>

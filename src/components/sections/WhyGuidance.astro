@@ -1,0 +1,295 @@
+---
+// A shared 24-unit drawing grid keeps the symbols consistent in both layouts.
+const milestones = [
+  { label: 'Confusion', icon: 'M12 20v-7m0 0-7-7m7 7 7-7M5 11V6h5m4 0h5v5' },
+  { label: 'Discover', icon: 'M3.5 11a8.5 8.5 0 0 1 17 0v2M6.5 14v-3a5.5 5.5 0 0 1 11 0v3c0 1.8-.2 3.3-.8 4.8M9 20c.8-1.6 1-3.3 1-5v-4a2 2 0 0 1 4 0v4c0 2.1-.3 4.1-1 6M6.2 17.2l-.5 1.5' },
+  { label: 'Explore', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.8 8.2l-2 5.6-5.6 2 2-5.6 5.6-2Z' },
+  { label: 'Decide', icon: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 5.5 1 1 2-2m2 2h3m-8 5 1 1 2-2m2 2h3' },
+  { label: 'Clarity', icon: 'M3 17h18m-15 3h12M7 16a5 5 0 0 1 10 0m-5-8V5M7 9 5.5 7.5M17 9l1.5-1.5M3 12l2 1m16-1-2 1' },
+];
+
+// Each route shares the same milestones. The compact drawing has its own
+// geometry so its labels can stay readable in the space available.
+const routes = [
+  {
+    layout: 'wide',
+    viewBox: '0 0 1040 174',
+    path: 'M91 103 C168 121 203 63 278 68 C359 73 398 111 474 108 C552 105 587 74 659 77 C769 81 821 52 927 48',
+    branches: 'M91 103 C63 98 61 73 28 71 M91 103 C63 108 54 117 24 115',
+    mark: { x: 39, y: 54 },
+    points: [
+      { x: 91, y: 103, textY: 150, delay: 90 },
+      { x: 278, y: 68, textY: 40, delay: 630 },
+      { x: 474, y: 108, textY: 155, delay: 915 },
+      { x: 659, y: 77, textY: 49, delay: 1170 },
+      { x: 927, y: 48, textY: 96, delay: 1930 },
+    ],
+  },
+  {
+    layout: 'compact',
+    viewBox: '0 0 350 181',
+    path: 'M43 128 C67 125 77 90 109 88 C137 86 145 116 174 115 C202 114 203 77 227 72 C248 67 273 56 302 49',
+    branches: 'M43 128 C26 127 30 106 13 100 M43 128 C29 130 24 137 9 136',
+    mark: { x: 19, y: 86 },
+    points: [
+      { x: 43, y: 128, textY: 163, delay: 90 },
+      { x: 109, y: 88, textY: 64, delay: 680 },
+      { x: 174, y: 115, textY: 150, delay: 960 },
+      { x: 227, y: 72, textY: 48, delay: 1240 },
+      { x: 302, y: 49, textY: 23, delay: 1930 },
+    ],
+  },
+];
+---
+
+<section class="guidance" aria-labelledby="guidance-title">
+  <div class="guidance-inner">
+    <header class="guidance-intro">
+      <p class="eyebrow">Why career guidance matters</p>
+      <h2 id="guidance-title">Every possibility needs a direction.</h2>
+      <p class="gujarati" lang="gu">યોગ્ય માર્ગદર્શન, યોગ્ય નિર્ણય.</p>
+      <p class="description">Discover your strengths, understand your options and take the next step with confidence.</p>
+    </header>
+
+    <figure class="journey" data-guidance-journey>
+      {routes.map(({ layout, viewBox, path, branches, mark, points }) => (
+        <svg class:list={['route', `route--${layout}`]} viewBox={viewBox} aria-hidden="true">
+          <defs>
+            <linearGradient id={`guidance-ink-${layout}`} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#85746a" />
+              <stop offset="48%" stop-color="#a27951" />
+              <stop offset="100%" stop-color="#a75a19" />
+            </linearGradient>
+          </defs>
+          <g class="uncertainty">
+            <path d={branches} pathLength="1" />
+            <text x={mark.x} y={mark.y} text-anchor="middle">?</text>
+          </g>
+          <path class="route-ink" d={path} pathLength="1" stroke={`url(#guidance-ink-${layout})`} />
+          <circle class="traveler" r="4.2" style={`offset-path: path('${path}')`} />
+          {points.map(({ x, y, textY, delay }, index) => {
+            const end = index === points.length - 1;
+            const { label, icon } = milestones[index];
+            return (
+              <g class:list={['milestone', { resolved: end }]} style={`--cue: ${delay}ms`}>
+                <g transform={`translate(${x} ${y})${layout === 'compact' ? ' scale(.82)' : ''}`}>
+                  <g class="milestone-icon">
+                    <circle class:list={['icon-field', { 'arrival-ring': end }]} r={end ? 18.5 : 17} />
+                    <path class="icon-ink" d={icon} transform="translate(-12 -12)" />
+                  </g>
+                </g>
+                <text x={x} y={textY} text-anchor="middle">{label}</text>
+              </g>
+            );
+          })}
+        </svg>
+      ))}
+      <figcaption class="visually-hidden">
+        Guidance can help you move from confusion to clarity as you discover your strengths,
+        explore options and decide what fits you.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .guidance {
+    --guidance-navy: #0b2850;
+    --guidance-saffron: #b24d08;
+    --guidance-gold: #a75a19;
+    --guidance-ground: #f8f3ea;
+    --route-time: 1850ms;
+    --route-ease: cubic-bezier(.4, .1, .52, .96);
+    padding-block: clamp(2.35rem, 4.2vw, 3.1rem);
+    background: var(--guidance-ground);
+    color: var(--guidance-navy);
+  }
+
+  .guidance-inner {
+    inline-size: min(100% - 2 * var(--container-gutter), var(--container-width));
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  .guidance-intro {
+    display: grid;
+    justify-items: start;
+    gap: .55rem;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--guidance-saffron);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: .085em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    content: "";
+    flex: 0 0 1.25rem;
+    block-size: 1px;
+    background: var(--guidance-gold);
+  }
+
+  h2 {
+    color: var(--guidance-navy);
+    font-size: clamp(2rem, 3.75vw, 3rem);
+    letter-spacing: -.045em;
+    line-height: 1.12;
+  }
+
+  .gujarati {
+    color: var(--guidance-saffron);
+    font-family: "Anek Gujarati", "Hero Gujarati Fallback", "Nirmala UI", var(--font-family-sans);
+    font-size: clamp(1.375rem, 2.25vw, 1.8rem);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .description {
+    max-inline-size: 62ch;
+    color: #445365;
+    line-height: 1.55;
+  }
+
+  .journey {
+    max-inline-size: 65rem;
+    margin: clamp(.9rem, 1.6vw, 1.25rem) auto 0;
+  }
+
+  .route { inline-size: 100%; block-size: auto; }
+  .route--wide { display: none; }
+  .route--compact { max-inline-size: 27rem; margin-inline: auto; }
+
+  .uncertainty path,
+  .route-ink {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .uncertainty { opacity: .72; }
+  .uncertainty path { stroke: #aa9989; stroke-width: 1.15; }
+  .uncertainty text { fill: #76604d; font: italic 16px Georgia, serif; }
+  .route-ink { stroke-width: 1.8; stroke-dasharray: 1; }
+  .traveler { fill: var(--guidance-gold); opacity: 0; }
+  .milestone-icon { transform-box: fill-box; transform-origin: center; }
+  .icon-field { fill: var(--guidance-ground); stroke: #a38b72; stroke-width: 1; }
+  .icon-ink {
+    fill: none;
+    stroke: var(--guidance-navy);
+    stroke-width: 1.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .arrival-ring { fill: #f4e6d3; stroke: #ad793f; }
+  .resolved .icon-ink { stroke: var(--guidance-saffron); }
+
+  .milestone text {
+    fill: var(--guidance-navy);
+    font-family: var(--font-family-sans);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .route--compact .milestone text { font-size: 16px; }
+  .resolved text { fill: var(--guidance-saffron); }
+
+  @container (width >= 41rem) {
+    .guidance-intro { justify-items: center; text-align: center; }
+    .route--wide { display: block; }
+    .route--compact { display: none; }
+  }
+
+  @container (41rem <= width < 52rem) {
+    .route--wide .milestone text { font-size: 23px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-guidance-drawn] .uncertainty {
+      animation: forks 1.75s ease both;
+    }
+    [data-guidance-drawn] .route-ink {
+      animation: ink var(--route-time) var(--route-ease) 160ms both;
+    }
+    [data-guidance-drawn] .traveler {
+      animation: travel var(--route-time) var(--route-ease) 160ms both;
+    }
+    [data-guidance-drawn] .milestone text {
+      animation: mark-in 250ms ease-out var(--cue) both;
+    }
+    [data-guidance-drawn] .milestone-icon {
+      animation: icon-in 250ms cubic-bezier(.2, .7, .27, 1) var(--cue) both;
+    }
+    [data-guidance-drawn] .arrival-ring {
+      animation: arrive 250ms ease-out var(--cue) both;
+    }
+  }
+
+  @keyframes forks {
+    from { opacity: .25; }
+    25% { opacity: 1; }
+    to { opacity: .72; }
+  }
+  @keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes travel {
+    from { offset-distance: 0%; opacity: 0; }
+    8%, 92% { opacity: 1; }
+    to { offset-distance: 100%; opacity: 0; }
+  }
+  @keyframes mark-in {
+    from { opacity: .72; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes icon-in {
+    from { opacity: 0; transform: scale(.86); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes arrive {
+    from { fill: #f8f3ea; stroke-width: 1.55; }
+    to { fill: #f4e6d3; stroke-width: 1; }
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  const journey = document.querySelector('[data-guidance-journey]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (journey && !motion.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      if (motion.matches) return;
+
+      const route = [...journey.querySelectorAll('svg')]
+        .find((drawing) => getComputedStyle(drawing).display !== 'none');
+      if (!route) return;
+
+      const ink = route.querySelector('.route-ink');
+      const settle = () => {
+        route.removeAttribute('data-guidance-drawn');
+        ink?.removeEventListener('animationcancel', settle);
+        window.clearTimeout(cleanup);
+      };
+      const cleanup = window.setTimeout(settle, 2250);
+      ink?.addEventListener('animationcancel', settle, { once: true });
+      // The other layout stays static if the viewport changes during the entrance.
+      route.setAttribute('data-guidance-drawn', '');
+    }, { threshold: .3 });
+    observer.observe(journey);
+  }
+</script>

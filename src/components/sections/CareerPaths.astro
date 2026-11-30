@@ -1,0 +1,503 @@
+---
+import CareerIcon from '../ui/CareerIcon.astro';
+import { careerStages } from '../../config/career-pathways';
+---
+
+<section class="career-paths" id="career-paths" aria-labelledby="career-paths-title" tabindex="-1" data-career-explorer>
+  <div class="section-inner">
+    <header class="section-intro">
+      <p class="eyebrow">Explore your possibilities</p>
+      <h2 id="career-paths-title">What's your next step?</h2>
+      <p class="gujarati" lang="gu">તમારી કારકિર્દી, તમારી પસંદગી.</p>
+      <p class="intro">Every student is different. Explore the educational and career possibilities that match your interests and aspirations.</p>
+    </header>
+
+    <div class="explorer">
+      <div class="stage-tabs" data-stage-tabs hidden>
+        {careerStages.map((stage) => (
+          <button type="button" class="stage-tab" data-stage-tab={stage.id}>
+            <CareerIcon name={stage.icon} />
+            <span class="stage-label"><strong>{stage.title}</strong><span>{stage.prompt}</span></span>
+            <span class="selected-mark" aria-hidden="true">✓</span>
+          </button>
+        ))}
+      </div>
+
+      {careerStages.map((stage) => (
+        <article class="stage-panel" id={stage.id} data-stage-panel={stage.id} aria-labelledby={`${stage.id}-title`} tabindex="-1">
+          <h3 class="stage-title" id={`${stage.id}-title`}>{stage.title}</h3>
+          <div class="stage-content">
+            <fieldset class="choices" hidden>
+              <legend>Choose a pathway</legend>
+              <div class="branch-menu">
+                <svg class="branches" viewBox={`0 0 60 ${stage.pathways.length * 60}`} preserveAspectRatio="none" aria-hidden="true">
+                  {stage.pathways.map((_, index) => {
+                    const origin = stage.pathways.length * 30;
+                    const end = index * 60 + 30;
+                    const curve = `M5 ${origin} C29 ${origin} 27 ${end} 60 ${end}`;
+                    return (
+                      <g>
+                        <path class="branch-base" d={curve} />
+                        <path class="branch-highlight" data-career-branch pathLength="1" d={curve} />
+                      </g>
+                    );
+                  })}
+                  <circle cx="5" cy={stage.pathways.length * 30} r="2.5" />
+                </svg>
+                {stage.pathways.map((pathway, index) => (
+                  <label class="choice">
+                    <input class="visually-hidden" type="radio" name={`${stage.id}-pathway`} value={index} checked={index === 0} />
+                    <CareerIcon name={pathway.icon} />
+                    <span>{pathway.name}</span>
+                    <span class="selected-mark" aria-hidden="true">✓</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="detail-column">
+              <div class="detail-stack">
+                {stage.pathways.map((pathway, index) => (
+                  <details class="pathway-detail" data-pathway-detail={index}>
+                    <summary><CareerIcon name={pathway.icon} />{pathway.name}</summary>
+                    <div class="detail-body">
+                      <h4 class="detail-title"><CareerIcon name={pathway.icon} />{pathway.name}</h4>
+                      <p class="detail-lead">{pathway.description}</p>
+                      <dl class="option-columns">
+                        <div>
+                          <dt>{pathway.studyLabel ?? stage.studyLabel}</dt>
+                          <dd><ul role="list">{pathway.study.map((item) => <li>{item}</li>)}</ul></dd>
+                        </div>
+                        <div>
+                          <dt>{stage.careerLabel}</dt>
+                          <dd><ul role="list">{pathway.careers.map((item) => <li>{item}</li>)}</ul></dd>
+                        </div>
+                      </dl>
+                    </div>
+                  </details>
+                ))}
+              </div>
+              <div class="detail-footer">
+                <p class="eligibility-note">Examples only. Check course requirements and entrance tests with the institution.</p>
+                <a class="faq-link" href={`#${stage.faq.id}`}>{stage.faq.label} <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+        </article>
+      ))}
+      <p class="visually-hidden" role="status" data-selection-status></p>
+    </div>
+
+    <div class="guidance-cta">
+      <p>Not sure which direction suits you?</p>
+      <a href="#programs">Explore career guidance programmes <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .career-paths {
+    --career-navy: #0b2850;
+    --career-saffron: #a94b08;
+    --career-muted: #445365;
+    --career-rule: #e2d6c6;
+    --career-gold: #b78657;
+    --career-wash: #f7f0e5;
+    padding-block: clamp(2.4rem, 4.2vw, 3.6rem) clamp(2.1rem, 3.9vw, 3.4rem);
+    background: var(--color-white);
+    color: var(--career-navy);
+  }
+
+  .career-paths [hidden] { display: none; }
+  .career-paths :focus-visible { outline-color: var(--career-saffron); }
+
+  .section-inner {
+    width: min(100% - 2 * var(--container-gutter), var(--container-width));
+    margin-inline: auto;
+  }
+
+  .section-intro {
+    display: grid;
+    justify-items: start;
+    gap: .48rem;
+    margin-block-end: clamp(1.2rem, 2.4vw, 1.75rem);
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--career-saffron);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: .085em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    content: "";
+    flex: 0 0 1.25rem;
+    block-size: 1px;
+    background: var(--career-gold);
+  }
+
+  h2 {
+    color: var(--career-navy);
+    font-size: clamp(2.125rem, 4vw, 3.25rem);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -.045em;
+    line-height: 1.1;
+  }
+
+  .gujarati {
+    color: var(--career-saffron);
+    font-family: "Anek Gujarati", "Hero Gujarati Fallback", "Nirmala UI", var(--font-family-sans);
+    font-size: clamp(1.375rem, 2.35vw, 1.875rem);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .intro { max-width: 56ch; color: var(--career-muted); line-height: 1.55; }
+
+  .explorer {
+    max-inline-size: 67rem;
+    margin-inline: auto;
+  }
+
+  .stage-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .22rem;
+    inline-size: min(100%, 35rem);
+    margin-inline: auto;
+    padding: .24rem;
+    border: 1px solid var(--career-rule);
+    border-radius: .8rem;
+    background: #f6f0e6;
+  }
+
+  .stage-tab {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(.45rem, 1.8vw, .9rem);
+    align-items: center;
+    min-block-size: 3.65rem;
+    padding: .5rem clamp(.45rem, 2vw, .95rem);
+    scroll-margin-block-start: 1rem;
+    border: 1px solid transparent;
+    border-radius: .57rem;
+    color: var(--career-navy);
+    background: transparent;
+    text-align: start;
+  }
+
+  .stage-tab:hover { background: var(--color-ivory-100); }
+
+  .stage-tab[aria-selected="true"] {
+    border-color: #ba9069;
+    background: var(--color-white);
+  }
+
+  .stage-label { display: grid; gap: .12rem; line-height: 1.3; }
+  .stage-label strong { font-weight: var(--font-weight-bold); }
+  .stage-label > span { color: var(--career-muted); font-size: var(--font-size-sm); }
+  .stage-tab :global(.career-icon) { color: var(--career-saffron); }
+  .selected-mark { color: var(--career-saffron); font-weight: var(--font-weight-bold); visibility: hidden; }
+  [aria-selected="true"] > .selected-mark, .choice:has(input:checked) > .selected-mark { visibility: visible; }
+
+  .stage-panel { scroll-margin-block-start: 1rem; }
+  .stage-panel + .stage-panel { margin-block-start: 1.5rem; }
+  .stage-title { margin-block-end: .7rem; font-size: var(--font-size-xl); color: var(--career-navy); }
+  .stage-content { display: grid; gap: 1.1rem; }
+  .detail-column { min-width: 0; container-type: inline-size; }
+
+  .choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choices legend {
+    padding: 0;
+    margin-block-end: .65rem;
+    color: var(--career-muted);
+    font-size: .9rem;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .branch-menu {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4rem;
+  }
+
+  .branches { display: none; }
+
+  .choice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .45rem;
+    min-block-size: 3.25rem;
+    padding: .45rem .55rem;
+    border: 1px solid var(--career-rule);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .choice:hover { background: var(--color-ivory-100); }
+
+  .choice:has(input:checked) {
+    border-color: var(--career-gold);
+    background: var(--career-wash);
+  }
+
+  .choice:has(input:focus-visible) { outline: 3px solid var(--career-saffron); outline-offset: 2px; }
+  .choice :global(.career-icon) { width: 1.15rem; height: 1.15rem; color: var(--career-saffron); }
+
+  .pathway-detail { border-block-end: 1px solid var(--career-rule); }
+  .pathway-detail summary {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-block-size: 2.8rem;
+    padding: .5rem 0;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+  .pathway-detail summary::after { content: "+"; margin-inline-start: auto; color: var(--career-saffron); }
+  .pathway-detail[open] summary::after { content: "−"; }
+
+  .detail-body { padding-block: .4rem 1rem; }
+  .detail-title {
+    display: none;
+    align-items: center;
+    gap: .65rem;
+    color: var(--career-navy);
+    font-weight: var(--font-weight-semibold);
+    font-size: clamp(1.45rem, 2.75vw, 2rem);
+    line-height: 1.15;
+  }
+  .detail-title :global(.career-icon), summary :global(.career-icon) { color: var(--career-saffron); }
+  .detail-lead { margin-block-end: .95rem; line-height: 1.5; }
+  .option-columns { display: grid; gap: .95rem; margin: 0; }
+  .option-columns dt {
+    color: var(--career-saffron);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.35;
+  }
+  .option-columns dd { margin: .45rem 0 0; color: var(--career-muted); }
+  .option-columns ul {
+    display: grid;
+    gap: .36rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .option-columns li {
+    display: grid;
+    grid-template-columns: .45rem 1fr;
+    gap: .42rem;
+    font-size: .9375rem;
+    line-height: 1.45;
+  }
+  .option-columns li::before {
+    content: "";
+    align-self: start;
+    inline-size: .34rem;
+    block-size: 1px;
+    margin-block-start: .66em;
+    background: var(--career-gold);
+  }
+
+  @container (min-width: 29rem) {
+    .option-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .option-columns > div + div { border-inline-start: 1px solid var(--career-rule); padding-inline-start: 1.25rem; }
+  }
+
+  .detail-footer {
+    margin-block-start: .9rem;
+    padding-block-start: .75rem;
+    border-block-start: 1px solid var(--career-rule);
+  }
+
+  .eligibility-note { font-size: .8125rem; line-height: 1.5; color: var(--career-muted); }
+
+  .faq-link, .guidance-cta a {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    gap: .45rem;
+    border-radius: var(--radius-sm);
+    color: var(--career-navy);
+    font-weight: var(--font-weight-semibold);
+  }
+  .faq-link { font-size: var(--font-size-sm); }
+  .faq-link:hover, .guidance-cta a:hover { color: var(--career-saffron); }
+  .faq-link span, .guidance-cta a span { color: var(--career-saffron); }
+
+  .guidance-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.2rem;
+    margin-block-start: clamp(1rem, 2.3vw, 1.6rem);
+    padding-block-start: .65rem;
+    border-block-start: 1px solid var(--career-rule);
+    color: var(--career-muted);
+  }
+
+  [data-career-ready] .stage-panel {
+    margin-block-start: 0;
+    padding-block-start: clamp(.9rem, 2.4vw, 1.5rem);
+  }
+
+  [data-career-ready] .detail-column {
+    position: relative;
+    padding: clamp(.9rem, 2.75vw, 1.55rem) clamp(.9rem, 2.75vw, 1.55rem) .7rem;
+    border-block-start: 1px solid var(--career-rule);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background: var(--color-ivory-100);
+  }
+
+  [data-career-ready] .detail-column::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-start: 0;
+    inline-size: 2.5rem;
+    block-size: 2px;
+    background: var(--career-gold);
+  }
+
+  [data-career-ready] .detail-stack { display: grid; }
+  [data-career-ready] .pathway-detail {
+    grid-area: 1 / 1;
+    min-width: 0;
+    border: 0;
+    visibility: hidden;
+  }
+  [data-career-ready] .pathway-detail[data-current] { visibility: visible; }
+  [data-career-ready] summary { display: none; }
+  [data-career-ready] .detail-title { display: flex; margin-block-end: .6rem; }
+  [data-career-ready] .detail-body { padding: 0; }
+
+  .visually-hidden, [data-career-ready] .stage-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (width < 29rem) {
+    .stage-tab { grid-template-columns: auto minmax(0, 1fr); position: relative; }
+    .stage-tab > .selected-mark { position: absolute; inset-block-start: .2rem; inset-inline-end: .38rem; font-size: .7rem; }
+    .stage-tab :global(.career-icon) { width: 1.1rem; height: 1.1rem; }
+    .stage-label { align-self: start; }
+    .stage-label strong { font-size: .9375rem; }
+    .stage-label > span { font-size: .8125rem; }
+    .choice { gap: .35rem; }
+    .choice :global(.career-icon) { width: .95rem; height: .95rem; }
+  }
+
+  @media (min-width: 43rem) {
+    .section-intro { justify-items: center; text-align: center; }
+    .branch-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 54rem) {
+    [data-career-ready] .stage-content {
+      grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
+      column-gap: clamp(1rem, 3vw, 2.45rem);
+      align-items: start;
+    }
+    .branch-menu {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 0;
+      padding-inline-start: clamp(1.7rem, 3.6vw, 3.05rem);
+    }
+    .branch-menu .branches {
+      display: block;
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: clamp(1.7rem, 3.6vw, 3.05rem);
+      height: 100%;
+      overflow: visible;
+    }
+    .branches path { fill: none; vector-effect: non-scaling-stroke; }
+    .branch-base { stroke: var(--career-rule); }
+    .branches circle { fill: var(--career-saffron); }
+    .branch-highlight {
+      stroke: var(--career-saffron);
+      stroke-width: 1.6;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    .branch-highlight[data-current] { stroke-dashoffset: 0; opacity: 1; }
+    .choice { border-color: transparent; padding-inline: .72rem; font-size: .94rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-tab, .choice { transition: background-color 220ms, border-color 220ms; }
+    [data-career-enhanced] .branch-highlight { transition: stroke-dashoffset 260ms ease-out, opacity 190ms ease-out; }
+  }
+</style>
+
+<script is:inline>
+  {
+    // Reserve the interactive layout before the module loads. Static markup
+    // stays usable with scripts disabled or if the module fails to initialize.
+    const explorer = document.querySelector('[data-career-explorer]');
+    const tablist = explorer?.querySelector('[data-stage-tabs]');
+    if (explorer && tablist) {
+      const panels = [...explorer.querySelectorAll('[data-stage-panel]')];
+      const tabs = [...tablist.querySelectorAll('button')];
+      const requested = panels.findIndex(panel => '#' + panel.id === location.hash);
+      const selected = Math.max(requested, 0);
+      tablist.hidden = false;
+      tablist.inert = true;
+
+      for (const [index, panel] of panels.entries()) {
+        panel.hidden = index !== selected;
+        tabs[index].setAttribute('aria-selected', String(index === selected));
+        const choices = panel.querySelector('.choices');
+        choices.hidden = false;
+        choices.inert = true;
+        panel.querySelectorAll('[data-pathway-detail]').forEach((detail, i) => {
+          detail.open = true;
+          detail.toggleAttribute('data-current', i === 0);
+        });
+        panel.querySelector('[data-career-branch]')?.setAttribute('data-current', '');
+      }
+      explorer.setAttribute('data-career-ready', '');
+
+      setTimeout(() => {
+        if (explorer.hasAttribute('data-career-enhanced')) return;
+        explorer.removeAttribute('data-career-ready');
+        tablist.hidden = true;
+        for (const panel of panels) {
+          panel.hidden = false;
+          panel.querySelector('.choices').hidden = true;
+          panel.querySelectorAll('[data-pathway-detail]').forEach(detail => { detail.open = false; });
+        }
+      }, 1800);
+    }
+  }
+</script>
+
+<script>
+  import { initCareerExplorer } from './career-explorer';
+  const explorer = document.querySelector<HTMLElement>('[data-career-explorer]');
+  if (explorer) initCareerExplorer(explorer);
+</script>

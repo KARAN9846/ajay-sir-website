@@ -1,0 +1,220 @@
+---
+const services = [
+  { title: 'Career Counselling', copy: 'Understand your interests, strengths and career possibilities.', icon: 'M20 10a6 6 0 0 1-6 6H8l-4 3v-5a6 6 0 0 1 4-10h6a6 6 0 0 1 6 6ZM8 10h8' },
+  { title: 'Stream & Course Selection', copy: 'Explore streams and courses that fit your interests and goals.', icon: 'M12 3v18M5 6h12l3 3-3 3H5V6Zm1 8-3 2.5L6 19h12v-5H6Z' },
+  { title: 'College Guidance', copy: 'Compare colleges and the academic options they offer.', icon: 'm3 8 9-5 9 5H3Zm2 4v6m5-6v6m4-6v6m5-6v6M3 21h18' },
+  { title: 'Entrance Exam Guidance', copy: 'Understand relevant entrance examinations and preparation pathways.', icon: 'M9 4H5v17h14V4h-4M9 3h6v3H9zM8 11l1 1 2-2m2 1h3m-8 5 1 1 2-2m2 1h3' },
+  { title: 'Scholarship Support', copy: 'Explore scholarship opportunities and understand relevant requirements.', icon: 'm2 9 10-5 10 5-10 5-10-5Zm4 2v5c3 3 9 3 12 0v-5m4-2v6' },
+  { title: 'Skill & Future Readiness', copy: 'Identify skills to build for the opportunities you want to explore.', icon: 'M4 20h16M6 17v-3m6 3v-5m6 5V9M5 10l5-4 4 1 5-4m-4 0h4v4' },
+  { title: 'Parent Counselling', copy: 'Help parents support informed educational and career decisions.', icon: 'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6-5a2.7 2.7 0 0 1 0 5m-12 9v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2H3Zm14-6a4 4 0 0 1 4 4v2h-3' },
+];
+---
+
+<section class="programs" id="programs" aria-labelledby="programs-title" tabindex="-1">
+  <div class="programs-inner">
+    <header class="programs-intro" data-programme-entrance>
+      <p class="eyebrow">Complete career guidance</p>
+      <h2 id="programs-title">The right guidance at every step.</h2>
+      <p class="gujarati" lang="gu">દરેક પગલે યોગ્ય માર્ગદર્શન.</p>
+      <p class="introduction">From choosing your subjects to preparing for your future, find guidance for the decisions that matter.</p>
+    </header>
+
+    <ul class="services" aria-label="Career guidance services" role="list">
+      {services.map(({ title, copy, icon }) => (
+        <li class="service" data-programme-entrance>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d={icon} stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="service-copy">
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="programmes-next">
+      <a href="#contact">Get career guidance <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .programs {
+    --programmes-ink: #0b2850;
+    --programmes-accent: #a94b08;
+    --programmes-muted: #445365;
+    --programmes-rule: #ded0bd;
+    --programmes-gold: #b78556;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    color: var(--programmes-ink);
+    background: #f8f3ea;
+    scroll-margin-block-start: 1rem;
+  }
+
+  .programs-inner {
+    display: grid;
+    grid-template-areas: "intro" "services" "next";
+    inline-size: min(100% - 2 * var(--container-gutter), var(--container-width));
+    margin-inline: auto;
+    align-items: start;
+    gap: clamp(1.25rem, 3vw, 1.85rem);
+  }
+
+  .programs-intro { grid-area: intro; min-inline-size: 0; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    color: var(--programmes-accent);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    content: "";
+    flex: 0 0 1.25rem;
+    block-size: 1px;
+    background: var(--programmes-gold);
+  }
+
+  h2 {
+    max-inline-size: 17ch;
+    margin-block-start: .7rem;
+    color: var(--programmes-ink);
+    font-size: clamp(2.2rem, 3.6vw, 3rem);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -.045em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .gujarati {
+    margin-block-start: .7rem;
+    color: var(--programmes-accent);
+    font-family: "Anek Gujarati", "Hero Gujarati Fallback", "Nirmala UI", var(--font-family-sans);
+    font-size: clamp(1.375rem, 2.15vw, 1.8rem);
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .introduction {
+    max-inline-size: 36ch;
+    margin-block-start: .8rem;
+    color: var(--programmes-muted);
+    line-height: 1.58;
+  }
+
+  .services {
+    grid-area: services;
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-block-end: 1px solid var(--programmes-rule);
+    list-style: none;
+  }
+
+  .service {
+    display: grid;
+    grid-template-columns: 1.4rem minmax(0, 1fr);
+    align-items: start;
+    gap: .75rem;
+    min-inline-size: 0;
+    padding-block: clamp(.85rem, 1.55vw, 1.18rem);
+    border-block-start: 1px solid var(--programmes-rule);
+  }
+
+  .service svg {
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    color: var(--programmes-accent);
+  }
+
+  .service h3 {
+    color: var(--programmes-ink);
+    font-size: clamp(1rem, 1.45vw, 1.125rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+  }
+
+  .service p {
+    max-inline-size: 40ch;
+    margin-block-start: .28rem;
+    color: var(--programmes-muted);
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+
+  .programmes-next { grid-area: next; }
+
+  .programmes-next a {
+    display: inline-flex;
+    align-items: center;
+    gap: .85rem;
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+    padding: .45rem .8rem;
+    border: 1px solid #aa8b6c;
+    border-radius: var(--radius-sm);
+    color: var(--programmes-ink);
+    background: var(--color-ivory-100);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+  }
+
+  .programmes-next a span { color: var(--programmes-accent); }
+  .programmes-next a:hover { border-color: var(--programmes-accent); background: #f1e7d8; }
+  .programmes-next a:focus-visible { outline-color: var(--programmes-accent); }
+
+  @media (min-width: 43rem) {
+    .services { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+    .service:last-child { grid-column: 1 / -1; }
+    .service:last-child .service-copy {
+      display: grid;
+      grid-template-columns: minmax(0, .75fr) minmax(0, 1.6fr);
+      align-items: baseline;
+      column-gap: .9rem;
+    }
+    .service:last-child p { margin-block-start: 0; max-inline-size: none; }
+  }
+
+  @media (min-width: 60rem) {
+    .programs-inner {
+      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "intro services" "next services";
+      gap: 1.25rem clamp(1.75rem, 5vw, 4.25rem);
+    }
+    .programs-intro { padding-block-start: .2rem; }
+  }
+</style>
+
+<script>
+  const section = document.querySelector('#programs');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (section && !motion.matches && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      if (motion.matches) return;
+
+      const animations = [...section.querySelectorAll('[data-programme-entrance]')].map((element, index) =>
+        element.animate(
+          [{ opacity: .84, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 490, delay: index * 38, easing: 'cubic-bezier(.22,.72,.26,1)', fill: 'backwards' },
+        ),
+      );
+      const lifetime = new AbortController();
+      const stop = () => animations.forEach(animation => animation.cancel());
+      motion.addEventListener('change', stop, { signal: lifetime.signal });
+      window.addEventListener('pagehide', stop, { signal: lifetime.signal });
+      void Promise.allSettled(animations.map(animation => animation.finished)).then(() => lifetime.abort());
+    }, { rootMargin: '0px 0px -35px' });
+    observer.observe(section);
+  }
+</script>
