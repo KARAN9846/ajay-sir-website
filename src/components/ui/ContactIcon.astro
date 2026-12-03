@@ -1,0 +1,27 @@
+---
+interface Props {
+  kind: 'phone' | 'directions';
+  size?: 'cta' | 'footer';
+}
+
+const { kind, size = 'cta' } = Astro.props;
+const paths = {
+  phone: 'M7.2 3.5 10 8.3 8.1 10.2c1.1 2.5 3.2 4.6 5.7 5.7l1.9-1.9 4.8 2.8-.6 3.2a2 2 0 0 1-2.2 1.6C10.3 20.5 3.5 13.7 2.4 6.3A2 2 0 0 1 4 4.1l3.2-.6Z',
+  directions: 'M12 3.5 20.5 12 12 20.5 3.5 12 12 3.5Zm0 12.8v-8m0 0-3 3m3-3 3 3',
+} satisfies Record<Props['kind'], string>;
+---
+
+<svg class:list={['contact-icon', `contact-icon--${size}`]} viewBox="0 0 24 24" width={size === 'cta' ? 26 : 19} height={size === 'cta' ? 26 : 19} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d={paths[kind]} />
+</svg>
+
+<style>
+  .contact-icon {
+    display: block;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .contact-icon--cta { inline-size: 1.55rem; block-size: 1.55rem; }
+  .contact-icon--footer { inline-size: 1.15rem; block-size: 1.15rem; color: var(--saffron); }
+</style>

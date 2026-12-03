@@ -1,5 +1,7 @@
 ﻿---
 import { contactLinks, contactOffice, directionsHref } from '../../config/site';
+import whatsappIcon from '../../assets/brand/whatsapp-black.svg?url';
+import ContactIcon from '../ui/ContactIcon.astro';
 const whatsapp = contactLinks.find(link => link.href?.startsWith('https://wa.me/'));
 const phone = contactLinks.find(link => link.href?.startsWith('tel:'));
 ---
@@ -14,12 +16,12 @@ const phone = contactLinks.find(link => link.href?.startsWith('tel:'));
     </header>
     <div>
       <div class="actions">
-        {whatsapp && <a class="action primary" href={whatsapp.href}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5A8.5 8.5 0 0 1 8 19l-5 2 1.5-5A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="m8 7 2 3-1 1c1 2 2 3 4 4l1-1 3 1c0 2-2 3-4 2-4-1-7-5-7-8 0-1 1-2 2-2Z"/></svg>
+        {whatsapp && <a class="action primary" href={whatsapp.href} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp (opens in a new tab)">
+          <img class="whatsapp-icon" src={whatsappIcon} alt="" width="25" height="25" />
           <span><strong>Chat on WhatsApp</strong><small>Start a conversation.</small></span>
         </a>}
         {phone && <a class="action phone" href={phone.href}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 3 5-2 2c1 3 3 5 6 6l2-2 5 3c-1 4-3 5-6 3C9 18 5 14 3 8 2 5 3 3 7 3Z"/></svg>
+          <ContactIcon kind="phone" />
           <span><strong>Call Ajay Sir</strong><small>{contactOffice.phoneDisplay}</small></span>
         </a>}
       </div>
@@ -27,7 +29,7 @@ const phone = contactLinks.find(link => link.href?.startsWith('tel:'));
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
         <div><p class="eyebrow">Visit us</p><h3>{contactOffice.name}</h3>
           <address>{contactOffice.addressLines.map(line => <span>{line}</span>)}</address>
-          <a class="directions" href={directionsHref}>Get directions <span aria-hidden="true">↗</span></a>
+          <a class="directions" href={directionsHref} target="_blank" rel="noopener noreferrer" aria-label="Get directions (opens in a new tab)"><ContactIcon kind="directions" />Get directions <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <details id="school-programme-checklist">
@@ -50,6 +52,7 @@ const phone = contactLinks.find(link => link.href?.startsWith('tel:'));
   .action strong { display:block; font-size:1rem; font-weight:650; }
   .action small { display:block; margin-top:.3rem; font-size:var(--font-size-xs); }
   svg:not(.pathway) { flex:none; width:1.55rem; height:1.55rem; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  .whatsapp-icon { display:block; flex:none; width:1.55rem; height:1.55rem; }
   .primary { color:#0b2850; background:var(--gold); border:1px solid var(--gold); }
   .primary:hover { background:#f4d8aa; }
   .phone { color:#fbf7f0; border:1px solid #a0a6a6; }
