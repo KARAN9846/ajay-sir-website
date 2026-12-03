@@ -408,6 +408,9 @@ import { careerStages } from '../../config/career-pathways';
     .choice { gap: .35rem; }
     .choice :global(.career-icon) { width: .95rem; height: .95rem; }
   }
+  @media (width <= 22.5rem) {
+    .stage-tabs { grid-template-columns: minmax(0, 1fr); }
+  }
 
   @media (min-width: 43rem) {
     .section-intro { justify-items: center; text-align: center; }

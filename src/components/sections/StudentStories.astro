@@ -19,7 +19,8 @@ const chapters = await Promise.all(studentChapters.map(chapter => Promise.all(ch
 const ranges = ['01–03', '04–06', '07–09'];
 ---
 
-<section class="stories" id="success-stories" aria-labelledby="stories-title" data-story-track>
+<section class="stories" id="success-stories" aria-labelledby="stories-title">
+  <div class="stories-track" data-story-track>
   <div class="stories-stage" data-story-stage>
     <div class="stories-inner">
       <header class="stories-intro">
@@ -86,9 +87,19 @@ const ranges = ['01–03', '04–06', '07–09'];
       </div>
     </div>
   </div>
+  </div>
+  <p class="stories-finish">More stories on the way…</p>
 </section>
 
 <style>
+  @font-face {
+    font-family: "Caveat Story Note";
+    src: url("/fonts/caveat/caveat-latin-500.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+  }
+
   .stories {
     --stories-navy: #0b2850;
     --stories-accent: #a94b08;
@@ -96,11 +107,23 @@ const ranges = ['01–03', '04–06', '07–09'];
     --stories-gold: #be8c5d;
     --stories-rule: #d9c6b0;
     --story-scroll: clamp(52rem, 170svh, 115rem);
+    padding-block-end: clamp(1rem, 2vw, 1.25rem);
     background: var(--color-white);
     color: var(--stories-navy);
   }
 
   .stories-stage { padding-block: clamp(2.75rem, 5vw, 4.25rem); background: inherit; }
+  .stories-track:not([data-sticky-stories]) .stories-stage { padding-block-end: .75rem; }
+  .stories-finish {
+    inline-size: min(100% - 2 * var(--container-gutter), var(--container-width));
+    margin: 0 auto;
+    color: var(--stories-accent);
+    font-family: "Caveat Story Note", cursive;
+    font-size: clamp(1.375rem, 2.1vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+  }
   .stories-inner {
     inline-size: min(100% - 2 * var(--container-gutter), var(--container-width));
     margin-inline: auto;
@@ -223,7 +246,12 @@ const ranges = ['01–03', '04–06', '07–09'];
   }
 
   @media (max-width: 45.999rem) {
-    .story-profile { padding-block-start: .85rem; border-block-start: 1px solid var(--stories-rule); }
+    .stories-chapters, .stories-chapter { gap: 0; }
+    .story-profile { padding: .85rem .5rem; }
+    .stories-chapter:nth-child(odd) .story-profile:nth-child(even),
+    .stories-chapter:nth-child(even) .story-profile:nth-child(odd) {
+      background: var(--color-ivory-200);
+    }
   }
   @media (min-width: 46rem) {
     .stories-chapter { grid-template-columns: repeat(3, minmax(0, 1fr)); }

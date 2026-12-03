@@ -170,6 +170,11 @@ const services = [
   .programmes-next a:hover { border-color: var(--programmes-accent); background: #f1e7d8; }
   .programmes-next a:focus-visible { outline-color: var(--programmes-accent); }
 
+  @media (max-width: 42.999rem) {
+    .service { padding-inline: .65rem; }
+    .service:nth-child(even) { background: #eee7d9; }
+  }
+
   @media (min-width: 43rem) {
     .services { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
     .service:last-child { grid-column: 1 / -1; }

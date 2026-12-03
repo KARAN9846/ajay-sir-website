@@ -37,34 +37,75 @@ const guidanceHref = '#contact';
     </nav>
   </div>
 </header>
+<div class="menu-backdrop" aria-hidden="true"></div>
 
 <script is:inline>
   {
-    const header = document.currentScript.previousElementSibling;
+    const header = document.querySelector('.site-header');
+    const backdrop = header?.nextElementSibling;
     const toggle = header?.querySelector('.menu-toggle');
     const nav = header?.querySelector('.primary-nav');
 
-    if (toggle && nav) {
+    if (toggle && nav && backdrop) {
       const compact = matchMedia('(width < 52rem)');
+      const root = document.documentElement;
+      let scrollPosition;
       const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-      const setOpen = (open) => {
+      const setOpen = (open, navigating = false) => {
+        if (open && (!compact.matches || root.classList.contains('programme-viewer-open'))) return;
+        if (open === isOpen()) return;
+        if (open) {
+          const background = [...document.querySelectorAll('.skip-link, main, footer')];
+          scrollPosition = { x: window.scrollX, y: window.scrollY, background, inert: background.map(element => element.inert) };
+          root.style.setProperty('--menu-scrollbar-width', `${window.innerWidth - root.clientWidth}px`);
+          root.style.setProperty('--menu-scroll-top', `${-scrollPosition.y}px`);
+          root.classList.add('mobile-menu-open');
+          background.forEach(element => { element.inert = true; });
+        } else {
+          root.classList.remove('mobile-menu-open');
+          root.style.removeProperty('--menu-scrollbar-width');
+          root.style.removeProperty('--menu-scroll-top');
+          scrollPosition?.background.forEach((element, index) => { element.inert = scrollPosition.inert[index]; });
+          if (scrollPosition) window.scrollTo({ left: scrollPosition.x, top: scrollPosition.y, behavior: 'instant' });
+          scrollPosition = undefined;
+        }
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
         nav.toggleAttribute('data-open', open);
+        nav.inert = !open && compact.matches && !navigating;
+        if (navigating) setTimeout(() => { nav.inert = compact.matches && !isOpen(); }, 0);
+        header.toggleAttribute('data-open', open);
+        backdrop.toggleAttribute('data-open', open);
+        if (open) header.style.setProperty('--menu-header-height', `${header.offsetHeight}px`);
+        else header.style.removeProperty('--menu-header-height');
       };
 
-      toggle.addEventListener('click', () => setOpen(!isOpen()));
+      toggle.addEventListener('click', () => {
+        if (isOpen()) { setOpen(false); toggle.focus(); }
+        else setOpen(true);
+      });
+      backdrop.addEventListener('click', () => { setOpen(false); toggle.focus(); });
       document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || !compact.matches || !isOpen()) return;
-        setOpen(false);
-        toggle.focus();
+        if (!compact.matches || !isOpen()) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setOpen(false);
+          toggle.focus();
+        } else if (event.key === 'Tab') {
+          const controls = [...header.querySelectorAll('.brand, .mobile-guidance, .menu-toggle, .primary-nav a')]
+            .filter(element => element.getClientRects().length && !element.closest('[inert]'));
+          const first = controls[0];
+          const last = controls.at(-1);
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
       });
       header.addEventListener('click', (event) => {
         if (!compact.matches || !isOpen() || event.defaultPrevented || event.button !== 0
           || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest('a[href]');
         if (!link) return;
-        setOpen(false);
+        setOpen(false, true);
         if (event.detail !== 0 || !link.hash) return;
         const target = document.getElementById(link.hash.slice(1));
         if (!target) return;
@@ -76,9 +117,15 @@ const guidanceHref = '#contact';
         const hadNavFocus = nav.contains(document.activeElement);
         const hadToggleFocus = document.activeElement === toggle;
         setOpen(false);
+        nav.inert = compact.matches;
         if (compact.matches && hadNavFocus) toggle.focus();
         if (!compact.matches && hadToggleFocus) nav.querySelector('a')?.focus();
       });
+      window.addEventListener('resize', () => {
+        if (isOpen()) header.style.setProperty('--menu-header-height', `${header.offsetHeight}px`);
+      });
+      window.addEventListener('pageshow', () => { setOpen(false); nav.inert = compact.matches; });
+      nav.inert = compact.matches;
       header.setAttribute('data-menu-ready', '');
     }
   }
@@ -94,6 +141,7 @@ const guidanceHref = '#contact';
     background: var(--color-white);
     border-block-end: 1px solid var(--line);
   }
+  .menu-backdrop { display: none; }
 
   .header-inner {
     display: flex;
@@ -143,8 +191,10 @@ const guidanceHref = '#contact';
   }
   .menu-toggle:hover, .menu-toggle[aria-expanded="true"] { background: var(--color-ivory-100); }
   .menu-toggle svg { inline-size: 1.3rem; }
-  .menu-cross, [aria-expanded="true"] .menu-lines { display: none; }
-  [aria-expanded="true"] .menu-cross { display: inline; }
+  .menu-toggle path { transform-origin: center; transition: opacity 200ms ease, transform 200ms ease; }
+  .menu-cross { opacity: 0; transform: rotate(-90deg); }
+  [aria-expanded="true"] .menu-lines { opacity: 0; transform: rotate(90deg); }
+  [aria-expanded="true"] .menu-cross { opacity: 1; transform: rotate(0); }
 
   .primary-nav { inline-size: 100%; padding-block: .35rem .65rem; border-block-start: 1px solid var(--line); }
   ul { display: grid; padding: 0; margin: 0; list-style: none; }
@@ -163,12 +213,56 @@ const guidanceHref = '#contact';
   .desktop-guidance { display: none; }
 
   @media (width < 52rem) {
+    [data-menu-ready] { position: relative; z-index: 1001; }
     [data-menu-ready] .menu-toggle { display: grid; }
-    [data-menu-ready] .primary-nav:not([data-open]) { display: none; }
-    [data-menu-ready] .primary-nav[data-open] { animation: menu-reveal 170ms ease-out; }
-    @keyframes menu-reveal {
-      from { clip-path: inset(0 0 12%); }
-      to { clip-path: inset(0); }
+    [data-menu-ready] .header-inner { position: relative; }
+    [data-menu-ready] .primary-nav {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline: 0;
+      z-index: 1;
+      max-block-size: calc(100dvh - var(--menu-header-height, 4.5rem) - 1rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: .4rem 1rem .8rem;
+      border: 1px solid var(--line);
+      background: var(--color-white);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-.5rem);
+      transition: opacity 200ms ease, transform 240ms ease, visibility 200ms;
+    }
+    [data-menu-ready] .primary-nav[data-open] {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+    }
+    [data-menu-ready] .nav-link { min-block-size: 3.25rem; }
+    .menu-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgb(9 24 45 / 38%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 200ms ease, visibility 200ms;
+    }
+    .menu-backdrop[data-open] { opacity: 1; visibility: visible; pointer-events: auto; }
+    :global(html.mobile-menu-open) {
+      overflow: hidden;
+      overscroll-behavior: none;
+      padding-inline-end: var(--menu-scrollbar-width, 0px);
+    }
+    @media (pointer: coarse) {
+      :global(html.mobile-menu-open body) {
+        position: fixed;
+        top: var(--menu-scroll-top);
+        inline-size: 100%;
+      }
     }
   }
 
@@ -190,6 +284,6 @@ const guidanceHref = '#contact';
 
   @media (prefers-reduced-motion: reduce) {
     .site-header * { transition: none; }
-    [data-menu-ready] .primary-nav[data-open] { animation: none; }
+    .menu-backdrop { transition: none; }
   }
 </style>

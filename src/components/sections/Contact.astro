@@ -38,7 +38,7 @@ const phone = contactLinks.find(link => link.href?.startsWith('tel:'));
   </div>
 </section>
 <style>
-  .contact { --gold:#e7c58e; --color-focus:#ffda9c; background:#0b2850; color:#fbf7f0; padding-block:clamp(2.5rem,4vw,3.25rem); }
+  .contact { --gold:#e7c58e; --color-focus:#ffda9c; background:#0b2850; color:#fbf7f0; margin-block-start:var(--space-5); border-block-end:var(--space-5) solid var(--color-white); padding-block:clamp(2.5rem,4vw,3.25rem); }
   .inner { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr); gap:clamp(2rem,6vw,5rem); align-items:center; width:min(calc(100% - 2 * var(--container-gutter)),var(--container-width)); margin:auto; }
   .eyebrow { color:var(--gold); font-size:var(--font-size-xs); text-transform:uppercase; font-weight:600; letter-spacing:.11em; }
   h2 { color:inherit; font-size:clamp(2.25rem,3.6vw,3.3rem); line-height:1.05; letter-spacing:-.045em; max-width:16ch; margin-top:.7rem; text-wrap:balance; }
@@ -67,6 +67,8 @@ const phone = contactLinks.find(link => link.href?.startsWith('tel:'));
   @media(max-width:65rem) { .actions { grid-template-columns:1fr; } .action { min-height:4.1rem; padding:.75rem; } }
   @media(max-width:51rem) { .inner { grid-template-columns:1fr; gap:1.5rem; } h2 { max-width:20ch; } .pathway { width:8rem; } .actions { grid-template-columns:1fr 1fr; } }
   @media(max-width:29rem) { .actions { grid-template-columns:1fr; } }
+  @media(min-width:48rem) { .contact { margin-block-start:var(--space-6); border-block-end-width:var(--space-6); } }
+  @media(min-width:72rem) { .contact { margin-block-start:2.5rem; border-block-end-width:var(--space-7); } }
   @media(prefers-reduced-motion:no-preference) {
     .revealed .pathway path { stroke-dasharray:1; animation:draw .65s ease-out backwards; }
     .revealed .destination { animation:arrive .25s .55s ease-out backwards; transform-box:fill-box; transform-origin:center; }
