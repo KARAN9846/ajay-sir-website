@@ -337,16 +337,20 @@ const { careerPathsHref, programsHref } = Astro.props;
 </style>
 
 <script>
+  import { startHeroStory } from './hero-story';
+
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Keep the established text entrance choreography independent of media loading.
   const hero = document.querySelector<HTMLElement>('.hero');
+  const story = hero?.querySelector<HTMLElement>('[data-hero-story]');
+  const motionEligible = story && startHeroStory(story);
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   const isHomepageEntry = !location.hash || location.hash === '#top';
 
   if (
     hero
-    && hero.querySelector('[data-hero-story][data-stage="intro"]')
+    && motionEligible
     && isHomepageEntry
     && !motionPreference.matches
     && ['navigate', 'reload'].includes(navigation?.type ?? '')

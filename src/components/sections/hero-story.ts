@@ -1,29 +1,35 @@
 const timing = { intro: 3900, converge: 720, reveal: 760, stall: 1500, playGrace: 2000 };
+const visibleShare = .5;
+const hasInternalFragment = () => Boolean(location.hash && location.hash !== '#top');
 
 export function startHeroStory(story: HTMLElement) {
+  const frame = story.querySelector<HTMLElement>('.frame');
   const video = story.querySelector('video');
   const image = story.querySelector('img');
-  if (!video || !image || story.dataset.stage !== 'intro') return;
+  const stop = story.querySelector<HTMLButtonElement>('[data-stop-motion]');
+  if (!frame || !video || !image || !stop) return false;
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const reducedData = matchMedia('(prefers-reduced-data: reduce)');
   const connection = (navigator as Navigator & {
-    connection?: EventTarget & { saveData?: boolean };
+    connection?: EventTarget & { saveData?: boolean; effectiveType?: string; downlink?: number };
   }).connection;
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const documentTransfer = navigation?.responseStart
+    ? (navigation.responseEnd || performance.now()) - navigation.responseStart
+    : 0;
+  const isConstrained = () => ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')
+    || ((connection?.downlink ?? 0) > 0 && (connection?.downlink ?? 0) < 2 && documentTransfer > 1000);
   const lifecycle = new AbortController();
   const options = { signal: lifecycle.signal };
-  const started = Number(story.dataset.started);
-  const at = (offset: number) => Math.max(0, started + offset - performance.now());
+  let observer: IntersectionObserver | undefined;
   let stageTimer = 0;
   let playbackMonitor = 0;
-
-  story.dataset.initialized = '';
-  story.style.setProperty('--converge-time', `${timing.converge}ms`);
-  story.style.setProperty('--reveal-time', `${timing.reveal}ms`);
 
   const complete = (reason: string, natural = false) => {
     if (lifecycle.signal.aborted) return;
     lifecycle.abort();
+    observer?.disconnect();
     window.clearTimeout(stageTimer);
     window.clearInterval(playbackMonitor);
     story.dataset.completedBy = reason;
@@ -39,6 +45,17 @@ export function startHeroStory(story: HTMLElement) {
       video.load();
     }
 
+    if (story.dataset.stage !== 'complete') {
+      if (stop === document.activeElement) {
+        stop.setAttribute('data-retain-focus', '');
+        stop.addEventListener('blur', () => stop.removeAttribute('data-retain-focus'), { once: true });
+      }
+      stop.tabIndex = -1;
+      stop.setAttribute('aria-disabled', 'true');
+      stop.setAttribute('aria-label', 'Done. Animation ended');
+      stop.textContent = 'Done';
+      story.dataset.stage = 'complete';
+    }
     story.dispatchEvent(new Event('hero-motion-end', { bubbles: true }));
   };
 
@@ -73,47 +90,85 @@ export function startHeroStory(story: HTMLElement) {
     stageTimer = window.setTimeout(play, timing.reveal);
   };
 
-  const load = () => {
-    if (at(timing.intro) === 0) return;
-    const compact = story.getBoundingClientRect().width < 480;
+  const begin = (width: number) => {
+    if (lifecycle.signal.aborted || story.dataset.stage !== 'complete') return;
+    observer?.disconnect();
+    if (isConstrained()) {
+      complete('constrained-network');
+      return;
+    }
+    const compact = width < 480;
     const source = compact ? video.dataset.compactSrc : video.dataset.src;
     if (!source) {
       complete('unsupported');
       return;
     }
+    story.style.setProperty('--converge-time', `${timing.converge}ms`);
+    story.style.setProperty('--reveal-time', `${timing.reveal}ms`);
+    story.dataset.stage = 'intro';
+    stageTimer = window.setTimeout(() => {
+      story.dataset.stage = 'converging';
+      stageTimer = window.setTimeout(reveal, timing.converge);
+    }, timing.intro);
     video.preload = 'auto';
     video.src = source;
   };
 
+  const staticReason = navigation?.type === 'back_forward' ? 'history'
+    : hasInternalFragment() ? 'fragment'
+    : document.hidden ? 'page-hidden'
+    : motion.matches ? 'reduced-motion'
+    : reducedData.matches || connection?.saveData ? 'reduced-data'
+    : isConstrained() ? 'constrained-network'
+    : !video.canPlayType('video/mp4; codecs="avc1.64001f"') ? 'unsupported'
+    : undefined;
+  if (staticReason) {
+    complete(staticReason);
+    return false;
+  }
+
   video.addEventListener('ended', () => complete('ended', true), options);
   video.addEventListener('error', () => complete('media-error'), options);
+  stop.addEventListener('click', () => {
+    story.dispatchEvent(new Event('hero-motion-stop', { bubbles: true }));
+  }, options);
   story.addEventListener('hero-motion-stop', () => complete('stopped'), options);
   window.addEventListener('pagehide', () => complete('page-hidden'), options);
   window.addEventListener('hashchange', () => {
-    if (location.hash && location.hash !== '#top') complete('fragment');
+    if (hasInternalFragment()) complete('fragment');
   }, options);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) complete('page-hidden');
   }, options);
   motion.addEventListener('change', () => { if (motion.matches) complete('reduced-motion'); }, options);
   reducedData.addEventListener('change', () => { if (reducedData.matches) complete('reduced-data'); }, options);
-  connection?.addEventListener('change', () => { if (connection.saveData) complete('reduced-data'); }, options);
+  connection?.addEventListener('change', () => {
+    if (connection.saveData) complete('reduced-data');
+  }, options);
 
-  if (motion.matches || reducedData.matches || connection?.saveData || document.hidden) {
-    complete('static-preference');
-    return;
-  }
-  if (!video.canPlayType('video/mp4; codecs="avc1.64001f"')) {
-    complete('unsupported');
-    return;
-  }
+  const waitForVisibility = () => {
+    if (lifecycle.signal.aborted) return;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= visibleShare) {
+          begin(entry.boundingClientRect.width);
+        }
+      }, { threshold: visibleShare });
+      observer.observe(frame);
+    } else {
+      const rect = frame.getBoundingClientRect();
+      const visibleHeight = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
+      if (rect.height > 0 && visibleHeight >= rect.height * visibleShare) begin(rect.width);
+      else complete('visibility-unsupported');
+    }
+  };
 
-  if (document.readyState === 'complete') load();
-  else window.addEventListener('load', load, { ...options, once: true });
-
-  stageTimer = window.setTimeout(() => {
-    story.dataset.stage = 'converging';
-    stageTimer = window.setTimeout(reveal, timing.converge);
-  }, at(timing.intro));
+  // Give the still image a paint before the optional MP4 competes for bandwidth.
+  // Starting after it decodes also avoids coupling the intro to window.load.
+  void image.decode().catch(() => {}).then(() => {
+    if (lifecycle.signal.aborted) return;
+    requestAnimationFrame(() => requestAnimationFrame(waitForVisibility));
+  });
+  return true;
 }
 

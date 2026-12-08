@@ -60,49 +60,6 @@ const branches = [
   </figcaption>
 </figure>
 
-<script is:inline>
-  {
-    const story = document.currentScript.previousElementSibling;
-    const stop = story.querySelector('[data-stop-motion]');
-    const navigation = performance.getEntriesByType('navigation')[0];
-    const connection = navigator.connection;
-    const documentTransfer = navigation?.responseStart
-      ? (navigation.responseEnd || performance.now()) - navigation.responseStart
-      : 0;
-    const constrained = connection?.saveData
-      || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
-      || (connection?.downlink > 0 && connection.downlink < 2 && documentTransfer > 1000);
-
-    if (navigation?.type !== 'back_forward' && (!location.hash || location.hash === '#top')
-      && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches
-      && !matchMedia('(prefers-reduced-data: reduce)').matches && !constrained) {
-      const finish = () => {
-        if (story.dataset.stage === 'complete') return;
-        if (stop === document.activeElement) {
-          stop.setAttribute('data-retain-focus', '');
-          stop.addEventListener('blur', () => stop.removeAttribute('data-retain-focus'), { once: true });
-        }
-        stop.tabIndex = -1;
-        stop.setAttribute('aria-disabled', 'true');
-        stop.setAttribute('aria-label', 'Done. Animation ended');
-        stop.textContent = 'Done';
-        story.dataset.stage = 'complete';
-      };
-      story.addEventListener('hero-motion-end', finish, { once: true });
-      stop.addEventListener('click', () => {
-        if (story.dataset.stage === 'complete') return;
-        if (!story.hasAttribute('data-initialized')) finish();
-        story.dispatchEvent(new Event('hero-motion-stop', { bubbles: true }));
-      });
-      story.dataset.stage = 'intro';
-      story.dataset.started = String(performance.now());
-      setTimeout(() => {
-        if (!story.hasAttribute('data-initialized')) finish();
-      }, 4000);
-    }
-  }
-</script>
-
 <style>
   .story {
     --story-gold: #b77b35;
@@ -237,6 +194,11 @@ const branches = [
     .trail { stroke-width: 2; }
   }
 
+  @container hero-art (width < 18rem) {
+    .choice text { font-size: 32px; }
+    .secondary text { font-size: 30px; }
+  }
+
   @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes follow-path {
     from { offset-distance: 0%; opacity: 0; }
@@ -262,10 +224,3 @@ const branches = [
     to { clip-path: inset(0 round var(--radius-md)); opacity: 1; }
   }
 </style>
-
-<script>
-  import { startHeroStory } from './hero-story';
-
-  const story = document.querySelector<HTMLElement>('[data-hero-story]');
-  if (story) startHeroStory(story);
-</script>
